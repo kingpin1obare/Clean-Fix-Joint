@@ -282,8 +282,8 @@ const services = [
 const times=["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00"];
 const $=id=>document.getElementById(id);
 const configured = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL) &&
-  !SUPABASE_URL.includes("https://jbwpjoejrvoojcdsefqe.supabase.co") &&
-  SUPABASE_PUBLISHABLE_KEY && !SUPABASE_PUBLISHABLE_KEY.includes("YOUR_");
+  !!SUPABASE_PUBLISHABLE_KEY &&
+  !SUPABASE_PUBLISHABLE_KEY.includes("YOUR_");
 const supabase = configured ? window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY) : null;
 let activeCategory="Barbering";
 
@@ -306,7 +306,7 @@ function updateSummary(){
  $("bookingSummary").innerHTML=s?`<span>YOUR SELECTION</span><br><strong>${s.name} · KES ${s.price.toLocaleString("en-KE")}</strong><br>${s.mins} minutes · ${s.cat}`:"Choose a service to see your estimated price.";
 }
 function toast(message){$("toast").textContent=message;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2600)}
-function validBusinessNumber(){return /^254\d{9}$/.test(BUSINESS_WHATSAPP)&&BUSINESS_WHATSAPP!=="2547180279002"}
+function validBusinessNumber(){return /^254\d{9}$/.test(BUSINESS_WHATSAPP)}
 function whatsappUrl(message){return `https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(message)}`}
 
 $("bookingForm").addEventListener("submit",async e=>{
@@ -316,11 +316,24 @@ $("bookingForm").addEventListener("submit",async e=>{
  if(!/^[+()\d\s-]{8,20}$/.test(phone)){$("formMessage").textContent="Please enter a valid phone number.";return}
  if(!configured){$("formMessage").textContent="Online booking is not connected yet. Please contact the shop on WhatsApp.";return}
  const chosen=services.find(s=>s.name===service);
- const booking={name,phone,category:$("category").value,service,price:chosen.price,staff:$("staff").value,date,time,payment:$("payment").value,notes:$("notes").value.trim()};
+ if(!chosen || chosen.cat!==$("category").value){$("formMessage").textContent="Please choose a valid service.";return}
+ const booking={
+  customer_name:name,
+  phone,
+  category:$("category").value,
+  service,
+  price:chosen.price,
+  staff:$("staff").value,
+  appointment_date:date,
+  appointment_time:time,
+  payment_preference:$("payment").value,
+  notes:$("notes").value.trim(),
+  status:"Pending"
+ };
  const submit=e.submitter;submit.disabled=true;submit.textContent="SENDING REQUEST…";
- $("formMessage").textContent="Sending your request securely…";
+ $("formMessage").textContent="Sending your request…";
  try{
-  const {data,error}=await supabase.functions.invoke("create-booking",{body:booking});
+  const {error}=await supabase.from("bookings").insert([booking]);
   if(error)throw error;
   $("formMessage").textContent="Your booking request has been received. The shop will contact you to confirm availability.";
   toast("Booking request received");
@@ -382,7 +395,7 @@ async function renderAdmin(){
 async function syncAdminSession(){
  if(!configured)return;
  const {data:{session}}=await supabase.auth.getSession();
- const signedIn=!!session && !!ADMIN_EMAIL && ADMIN_EMAIL!=="obarekingpin@gmail.com" && session.user.email?.toLowerCase()===ADMIN_EMAIL.toLowerCase();
+ const signedIn=!!session && !!ADMIN_EMAIL && session.user.email?.toLowerCase()===ADMIN_EMAIL.toLowerCase();
  $("adminAuth").hidden=signedIn;$("adminPanel").hidden=!signedIn;
  if(signedIn){$("adminSignedIn").textContent="Signed in as "+session.user.email;await renderAdmin()}
  else if(session){await supabase.auth.signOut()}
