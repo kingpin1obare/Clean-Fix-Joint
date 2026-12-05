@@ -97,7 +97,7 @@ h1 span{color:var(--gold)}
 .offer .offer-price{font:500 32px Oswald;color:var(--gold);margin:17px 0}
 .team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .team-card{background:var(--surface);border:1px solid var(--line)}
-.team-category-option{cursor:pointer}.team-category-option:focus{outline:2px solid var(--gold);outline-offset:3px}.team-member-card{padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:13px}.team-member-card h3{font-size:20px}.team-member-card p{font-size:12px;color:var(--muted);margin-top:6px}
+.team-category-tabs{display:flex;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}.team-category-tab{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:13px 20px;border-radius:8px;font:700 12px Oswald;letter-spacing:.08em;cursor:pointer}.team-category-tab.active,.team-category-tab[aria-selected="true"]{background:var(--gold);border-color:var(--gold);color:#17130b}.team-category-tab:focus{outline:2px solid var(--gold);outline-offset:3px}.team-member-card{padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:13px}.team-member-card h3{font-size:20px}.team-member-card p{font-size:12px;color:var(--muted);margin-top:6px}
 .team-photo{height:250px;background:var(--surface2);overflow:hidden}
 .team-photo img{width:100%;height:100%;object-fit:cover}
 .team-info{padding:18px}.team-info h3{font-size:21px}.team-info p{color:var(--muted);font-size:12px}
@@ -266,12 +266,12 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
 
 <section class="section" id="team"><div class="container">
   <div class="section-head"><div><div class="kicker">THE PEOPLE BEHIND THE LOOK</div><h2>Meet the team</h2></div><p>Skilled hands, good energy and attention to detail. Add your real team members and their photos here.</p></div>
-  <div class="team-grid" id="teamCategories">
-    <article class="team-card team-category-option" data-team-category="barber"><div class="team-photo"><img loading="lazy" src="https://images.unsplash.com/photo-1501195019191-6c6b8b4a5f8b?auto=format&fit=crop&w=700&q=80" alt="Barber portrait"></div><div class="team-info"><h3>Lead Barber</h3><p>Fades · Classic cuts · Beard grooming</p><span class="text-link">VIEW BARBERS →</span></div></article>
-    <article class="team-card team-category-option" data-team-category="hair"><div class="team-photo"><img loading="lazy" src="https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=crop&w=700&q=80" alt="Hair stylist portrait"></div><div class="team-info"><h3>Hair Stylist</h3><p>Braids · Twists · Hair styling</p><span class="text-link">VIEW HAIR STYLISTS →</span></div></article>
-    <article class="team-card team-category-option" data-team-category="beauty"><div class="team-photo"><img loading="lazy" src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=700&q=80" alt="Beauty professional portrait"></div><div class="team-info"><h3>Beauty Specialist</h3><p>Nails · Makeup · Skin · Lashes</p><span class="text-link">VIEW BEAUTY TEAM →</span></div></article>
+  <div class="team-category-tabs" id="teamCategories" role="tablist" aria-label="Team categories">
+    <button type="button" class="team-category-tab active" data-team-category="barber" role="tab" aria-selected="true">LEAD BARBER</button>
+    <button type="button" class="team-category-tab" data-team-category="hair" role="tab" aria-selected="false">HAIR STYLIST</button>
+    <button type="button" class="team-category-tab" data-team-category="beauty" role="tab" aria-selected="false">BEAUTY SPECIALIST</button>
   </div>
-  <div id="teamMembersList" class="team-grid" hidden style="margin-top:24px"></div>
+  <div id="teamMembersList" class="team-grid" role="tabpanel" style="margin-top:18px"></div>
 </div></section>
 
 <section class="section alt" id="reviews" hidden><div class="container">
@@ -489,9 +489,9 @@ function renderTeamMembers(category){
  const matches=shopStaffPublic.filter(person=>{const role=String(person.role_title||"").toLowerCase();return keywords[category].some(word=>role.includes(word));});
  box.hidden=false;
  box.innerHTML=matches.length?matches.map(person=>'<article class="team-member-card"><h3>'+escapeHtml(person.full_name)+'</h3><p>'+escapeHtml(person.role_title||"Team member")+'</p>'+(person.phone?'<p>WhatsApp: '+escapeHtml(person.phone)+'</p>':'')+'</article>').join(""):'<div class="team-member-card"><h3>No staff listed yet</h3><p>There are no team members in this category yet. The shop owner can add them under MANAGE YOUR TEAM in the Owner Dashboard.</p></div>';
- box.scrollIntoView({behavior:"smooth",block:"nearest"});
+ 
 }
-document.querySelectorAll("[data-team-category]").forEach(card=>{card.setAttribute("tabindex","0");card.setAttribute("role","button");card.addEventListener("click",()=>renderTeamMembers(card.dataset.teamCategory));card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();renderTeamMembers(card.dataset.teamCategory)}})});
+document.querySelectorAll("[data-team-category]").forEach(tab=>{tab.addEventListener("click",()=>{document.querySelectorAll("[data-team-category]").forEach(x=>{x.classList.toggle("active",x===tab);x.setAttribute("aria-selected",x===tab?"true":"false")});renderTeamMembers(tab.dataset.teamCategory)})});
 async function loadPublicShopData(){
  const [s,t]=await Promise.all([supabaseClient.from("shop_services").select("id,owner_id,category,name,description,price,duration_minutes").eq("active",true),supabaseClient.from("shop_staff").select("id,owner_id,full_name,role_title,phone").eq("active",true)]);
  if(!s.error)shopServicesPublic=s.data||[];if(!t.error)shopStaffPublic=t.data||[];
