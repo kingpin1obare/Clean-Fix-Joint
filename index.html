@@ -382,7 +382,7 @@ async function renderAdmin(){
 async function syncAdminSession(){
  if(!configured)return;
  const {data:{session}}=await supabase.auth.getSession();
- const signedIn=!!session && (!ADMIN_EMAIL || ADMIN_EMAIL==="YOUR_ADMIN_EMAIL" || session.user.email?.toLowerCase()===ADMIN_EMAIL.toLowerCase());
+ const signedIn=!!session && !!ADMIN_EMAIL && ADMIN_EMAIL!=="YOUR_ADMIN_EMAIL" && session.user.email?.toLowerCase()===ADMIN_EMAIL.toLowerCase();
  $("adminAuth").hidden=signedIn;$("adminPanel").hidden=!signedIn;
  if(signedIn){$("adminSignedIn").textContent="Signed in as "+session.user.email;await renderAdmin()}
  else if(session){await supabase.auth.signOut()}
