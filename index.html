@@ -279,6 +279,7 @@ footer{border-top:1px solid var(--line);padding:35px 0;color:var(--muted);font-s
 <div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+
 /*
   PUBLIC browser settings: use your Supabase Project URL and publishable key.
   Never put a Supabase secret/service_role key in this file.
@@ -286,7 +287,7 @@ footer{border-top:1px solid var(--line);padding:35px 0;color:var(--muted);font-s
 const SUPABASE_URL = "https://jbwpjoejrvoojcdsefqe.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zW7Yw3-jx4ghQ65j7dYU2g_gLeSHT6n";
 const ADMIN_EMAIL = "obarekingpin@gmail.com";
-const BUSINESS_WHATSAPP = "2547180279002";
+const BUSINESS_WHATSAPP = "254718027900";
 
 const services = [
  {cat:"Barbering",name:"Classic Cut",price:250,mins:30,desc:"A clean, timeless haircut finished with care."},
@@ -333,8 +334,13 @@ function updateSummary(){
  $("bookingSummary").innerHTML=s?`<span>YOUR SELECTION</span><br><strong>${s.name} · KES ${s.price.toLocaleString("en-KE")}</strong><br>${s.mins} minutes · ${s.cat}`:"Choose a service to see your estimated price.";
 }
 function toast(message){$("toast").textContent=message;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2600)}
-function validBusinessNumber(){return /^254\d{9}$/.test(BUSINESS_WHATSAPP)}
-function whatsappUrl(message){return `https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(message)}`}
+function validBusinessNumber(){
+    return /^254\d{9}$/.test(BUSINESS_WHATSAPP);
+}
+
+function whatsappUrl(message){
+    return `https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(message)}`;
+}
 
 $("bookingForm").addEventListener("submit",async e=>{
  e.preventDefault();
