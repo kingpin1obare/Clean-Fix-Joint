@@ -184,6 +184,7 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
 .review-composer .form-grid{gap:14px}
 .review-composer .btn{width:100%}
 #reviewLoginPrompt[hidden]{display:none}
+#loginOpen[hidden],#registerOpen[hidden],#profileOpen[hidden]{display:none!important}
 #reviewsList .empty{grid-column:1/-1}
 .review cite strong{color:var(--text);font-weight:700}
 .review-date{display:block;color:var(--muted);font-size:10px;margin-top:5px}
@@ -198,7 +199,7 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
     <nav class="navlinks" id="navlinks" aria-label="Main navigation">
       <a href="#services">Services</a><a href="#gallery">Our work</a><a href="#offers">Offers</a><a href="#team">Our team</a><a href="#reviews">Reviews</a><a href="#contact">Find us</a>
     </nav>
-    <div class="nav-actions"><button class="btn outline" id="loginOpen" type="button">LOG IN</button><button class="btn" id="registerOpen" type="button">REGISTER</button><button class="icon-btn" id="themeToggle" aria-label="Toggle light and dark theme">☼</button><button class="icon-btn menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button></div>
+    <div class="nav-actions"><button class="btn outline" id="loginOpen" type="button">LOG IN</button><button class="btn" id="registerOpen" type="button">REGISTER</button><button class="btn outline" id="profileOpen" type="button" hidden>PROFILE</button><button class="icon-btn" id="themeToggle" aria-label="Toggle light and dark theme">☼</button><button class="icon-btn menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button></div>
   </div>
 </header>
 <main>
@@ -381,6 +382,9 @@ async function refreshAccount(){
  const {data:{session}}=await supabaseClient.auth.getSession();
  $("loginGuest").hidden=!!session;
  $("accountSignedIn").hidden=!session;
+ $("loginOpen").hidden=!!session;
+ $("registerOpen").hidden=!!session;
+ $("profileOpen").hidden=!session;
  if(!session)return;
  $("accountWelcome").textContent="Signed in as "+(session.user.user_metadata?.full_name||session.user.email);
  const {data:profile,error}=await supabaseClient.from("profiles").select("role,approval_status").eq("id",session.user.id).maybeSingle();
@@ -399,6 +403,7 @@ async function refreshAccount(){
 function openLogin(){ $("registerModal").classList.remove("open"); $("loginModal").classList.add("open"); refreshAccount(); }
 function openRegister(){ $("loginModal").classList.remove("open"); $("registerModal").classList.add("open"); $("registerMessage").textContent=""; }
 $("loginOpen").addEventListener("click",openLogin);
+$("profileOpen").addEventListener("click",openLogin);
 $("registerOpen").addEventListener("click",openRegister);
 $("loginClose").addEventListener("click",()=>$("loginModal").classList.remove("open"));
 $("registerClose").addEventListener("click",()=>$("registerModal").classList.remove("open"));
@@ -438,7 +443,7 @@ $("accountRegisterForm").addEventListener("submit",async e=>{
 $("accountSignOut").addEventListener("click",async()=>{
  await supabaseClient.auth.signOut();await refreshAccount();$("loginMessage").textContent="You have signed out.";
 });
-supabaseClient.auth.onAuthStateChange(()=>{if($("loginModal").classList.contains("open"))refreshAccount();updateReviewAccess()});
+supabaseClient.auth.onAuthStateChange(()=>{refreshAccount();updateReviewAccess()});
 let activeCategory="Barbering";
 function renderServices(){
  const shown=activeCategory==="All"?services:services.filter(s=>s.cat===activeCategory);
