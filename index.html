@@ -125,7 +125,7 @@ footer{border-top:1px solid var(--line);padding:35px 0;color:var(--muted);font-s
 .footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .footer-links{display:flex;gap:18px;flex-wrap:wrap}
 .whatsapp-float{position:fixed;right:22px;bottom:22px;z-index:30;background:#20b96b;color:#fff;padding:14px 18px;border-radius:40px;font-size:12px;font-weight:800;box-shadow:var(--shadow)}
-.admin-link{background:none;border:0;color:var(--muted);font-size:11px;cursor:pointer;text-decoration:underline}
+.admin-link{background:none;border:0;color:var(--muted);font-size:11px;cursor:pointer;text-decoration:underline}.admin-nav-link{font-size:13px;font-weight:900;letter-spacing:.04em;color:var(--gold);text-decoration:none;padding:4px 0;white-space:nowrap}.admin-nav-link:hover{color:var(--gold2)}
 .modal{display:none;position:fixed;inset:0;background:#000b;z-index:50;padding:20px;overflow:auto}
 .modal.open{display:block}
 .modal-box{max-width:900px;margin:5vh auto;background:var(--bg);border:1px solid var(--line);padding:25px}
@@ -219,7 +219,7 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
   <div class="container nav">
     <a class="brand-wrap" href="#home" aria-label="Clean Fix Joint home"><span class="brand-mark">CF</span><span class="brand">Clean Fix Joint<small>BARBERSHOP & BEAUTY SALON</small></span></a>
     <nav class="navlinks" id="navlinks" aria-label="Main navigation">
-      <a href="#services">Services</a><a href="#gallery">Our work</a><a href="#offers">Offers</a><a href="#team">Our team</a><a href="#reviews" id="reviewsNavLink" hidden>Reviews</a><a href="#contact">Find us</a>
+      <button class="admin-link admin-nav-link" id="adminOpen" type="button">ADMIN DASHBOARD</button><a href="#services">Services</a><a href="#gallery">Our work</a><a href="#offers">Offers</a><a href="#team">Our team</a><a href="#reviews" id="reviewsNavLink" hidden>Reviews</a><a href="#contact">Find us</a>
     </nav>
     <div class="nav-actions"><button class="btn outline" id="loginOpen" type="button">LOG IN</button><button class="btn" id="registerOpen" type="button">REGISTER</button><button class="btn outline" id="profileOpen" type="button" hidden>PROFILE</button><button class="icon-btn" id="themeToggle" aria-label="Toggle light and dark theme">☼</button><button class="icon-btn menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button></div>
   </div>
@@ -327,7 +327,7 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
   </div>
 </div></section>
 </main>
-<footer><div class="container footer-inner"><div>© <span id="year"></span> Clean Fix Joint · Barbering & Beauty</div><div class="footer-links"><a href="#services">Services</a><a href="#booking">Book</a><a href="#contact">Contact</a><button class="admin-link" id="adminOpen">Admin dashboard</button></div></div></footer>
+<footer><div class="container footer-inner"><div>© <span id="year"></span> Clean Fix Joint · Barbering & Beauty</div><div class="footer-links"><a href="#services">Services</a><a href="#booking">Book</a><a href="#contact">Contact</a></div></div></footer>
 <a class="whatsapp-float" id="floatWhatsApp" href="#booking" aria-label="Contact Clean Fix Joint on WhatsApp">✆ WHATSAPP US</a>
 
 <div class="modal" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
