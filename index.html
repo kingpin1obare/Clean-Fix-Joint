@@ -232,17 +232,35 @@ footer{border-top:1px solid var(--line);padding:35px 0;color:var(--muted);font-s
 
 <div class="modal" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
  <div class="modal-box"><div class="modal-head"><h2 id="adminTitle">Booking dashboard</h2><button class="close" id="adminClose">CLOSE ✕</button></div>
-  <p style="color:var(--muted);font-size:12px;margin-bottom:15px">Demo dashboard: bookings are stored only in this browser. This is not a secure, shared business system.</p>
+  <div id="adminAuth" style="max-width:420px;margin-bottom:20px">
+   <p style="color:var(--muted);font-size:12px;margin-bottom:14px">Sign in with the administrator account created in Supabase Authentication.</p>
+   <form id="adminLoginForm" class="form-grid">
+    <div class="field full"><label for="adminEmail">Admin email</label><input id="adminEmail" type="email" autocomplete="username" required placeholder="admin@example.com"></div>
+    <div class="field full"><label for="adminPassword">Password</label><input id="adminPassword" type="password" autocomplete="current-password" required></div>
+    <div class="field full"><button class="btn" type="submit">SIGN IN TO MANAGE BOOKINGS</button></div>
+   </form>
+   <p class="form-message" id="adminAuthMessage" aria-live="polite"></p>
+  </div>
+  <div id="adminPanel" hidden>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px"><p id="adminSignedIn" style="font-size:12px;color:var(--muted)"></p><button class="btn outline" id="adminSignOut" type="button">SIGN OUT</button></div>
   <div class="admin-stats"><div class="stat"><span>Total requests</span><strong id="statTotal">0</strong></div><div class="stat"><span>Pending</span><strong id="statPending">0</strong></div><div class="stat"><span>Confirmed</span><strong id="statConfirmed">0</strong></div></div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px"><button class="btn outline" id="exportBookings">EXPORT CSV</button><button class="btn outline" id="clearBookings">CLEAR LOCAL DEMO DATA</button></div>
   <div class="admin-table-wrap" id="adminTable"></div>
+  </div>
  </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-/* SETUP: replace the sample business WhatsApp number below with the real number.
-   Use international format without +, spaces or dashes, e.g. 2547XXXXXXXX. */
+/*
+  PUBLIC browser settings: use your Supabase Project URL and publishable key.
+  Never put a Supabase secret/service_role key in this file.
+*/
+const SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+const ADMIN_EMAIL = "YOUR_ADMIN_EMAIL";
 const BUSINESS_WHATSAPP = "254700000000";
+
 const services = [
  {cat:"Barbering",name:"Classic Cut",price:250,mins:30,desc:"A clean, timeless haircut finished with care."},
  {cat:"Barbering",name:"Skin Fade",price:350,mins:45,desc:"A sharp, blended fade with a crisp finish."},
@@ -263,45 +281,58 @@ const services = [
 ];
 const times=["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00"];
 const $=id=>document.getElementById(id);
+const configured = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL) &&
+  !SUPABASE_URL.includes("YOUR_PROJECT_REF") &&
+  SUPABASE_PUBLISHABLE_KEY && !SUPABASE_PUBLISHABLE_KEY.includes("YOUR_");
+const supabase = configured ? window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY) : null;
 let activeCategory="Barbering";
+
 function renderServices(){
  const shown=activeCategory==="All"?services:services.filter(s=>s.cat===activeCategory);
  $("serviceGrid").innerHTML=shown.map(s=>`<article class="service-card"><div class="service-top"><h3>${s.name}</h3><span class="price">KES ${s.price.toLocaleString("en-KE")}</span></div><p>${s.desc}</p><div class="service-foot"><span>${s.mins} MIN</span><a class="text-link choose-service" href="#booking" data-name="${s.name}">BOOK SERVICE →</a></div></article>`).join("");
  document.querySelectorAll(".choose-service").forEach(a=>a.addEventListener("click",()=>selectService(a.dataset.name)));
 }
 function populateBookingServices(){
- const cat=$("category").value;
- const list=services.filter(s=>s.cat===cat);
+ const list=services.filter(s=>s.cat===$("category").value);
  $("service").innerHTML=list.map(s=>`<option value="${s.name}">${s.name} — KES ${s.price.toLocaleString("en-KE")}</option>`).join("");
  updateSummary();
 }
 function selectService(name){
- const item=services.find(s=>s.name===name);
- if(!item)return;
+ const item=services.find(s=>s.name===name);if(!item)return;
  $("category").value=item.cat;populateBookingServices();$("service").value=name;updateSummary();
 }
 function updateSummary(){
  const s=services.find(x=>x.name===$("service").value);
  $("bookingSummary").innerHTML=s?`<span>YOUR SELECTION</span><br><strong>${s.name} · KES ${s.price.toLocaleString("en-KE")}</strong><br>${s.mins} minutes · ${s.cat}`:"Choose a service to see your estimated price.";
 }
-function getBookings(){try{return JSON.parse(localStorage.getItem("cfj_bookings")||"[]")}catch(e){return []}}
-function saveBookings(data){localStorage.setItem("cfj_bookings",JSON.stringify(data))}
 function toast(message){$("toast").textContent=message;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2600)}
 function validBusinessNumber(){return /^254\d{9}$/.test(BUSINESS_WHATSAPP)&&BUSINESS_WHATSAPP!=="254700000000"}
 function whatsappUrl(message){return `https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(message)}`}
-$("bookingForm").addEventListener("submit",e=>{
+
+$("bookingForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const name=$("customerName").value.trim(),phone=$("customerPhone").value.trim(),date=$("date").value,time=$("time").value,service=$("service").value;
  if(!name||!phone||!date||!time||!service){$("formMessage").textContent="Please complete all required fields.";return}
  if(!/^[+()\d\s-]{8,20}$/.test(phone)){$("formMessage").textContent="Please enter a valid phone number.";return}
+ if(!configured){$("formMessage").textContent="Online booking is not connected yet. Please contact the shop on WhatsApp.";return}
  const chosen=services.find(s=>s.name===service);
- const booking={id:Date.now(),name,phone,category:$("category").value,service,price:chosen.price,staff:$("staff").value,date,time,payment:$("payment").value,notes:$("notes").value.trim(),status:"Pending"};
- const all=getBookings();all.push(booking);saveBookings(all);
- const msg=`Hello Clean Fix Joint! I'd like to request an appointment:\nName: ${name}\nPhone: ${phone}\nService: ${service} (${booking.category})\nPrice estimate: KES ${chosen.price}\nPreferred staff: ${booking.staff}\nDate: ${date}\nTime: ${time}\nPayment preference: ${booking.payment}\nNotes: ${booking.notes||"None"}\nPlease confirm availability.`;
- $("formMessage").textContent="Request saved in this browser. Opening WhatsApp…";
- if(validBusinessNumber())window.open(whatsappUrl(msg),"_blank","noopener");
- else {$("formMessage").textContent="Demo request saved locally. Set the real WhatsApp number in the website code to enable sending.";toast("Demo booking saved on this device");}
+ const booking={name,phone,category:$("category").value,service,price:chosen.price,staff:$("staff").value,date,time,payment:$("payment").value,notes:$("notes").value.trim()};
+ const submit=e.submitter;submit.disabled=true;submit.textContent="SENDING REQUEST…";
+ $("formMessage").textContent="Sending your request securely…";
+ try{
+  const {data,error}=await supabase.functions.invoke("create-booking",{body:booking});
+  if(error)throw error;
+  $("formMessage").textContent="Your booking request has been received. The shop will contact you to confirm availability.";
+  toast("Booking request received");
+  const msg=`Hello Clean Fix Joint! I have submitted a booking request. Name: ${name}; Service: ${service}; Date: ${date}; Time: ${time}. Please confirm.`;
+  if(validBusinessNumber())window.open(whatsappUrl(msg),"_blank","noopener");
+  $("bookingForm").reset();populateBookingServices();
+ }catch(err){
+  console.error("Booking submission failed:",err);
+  $("formMessage").textContent="We could not submit your booking. Please try again or contact the shop directly.";
+ }finally{submit.disabled=false;submit.textContent="SEND BOOKING REQUEST";}
 });
+
 $("category").addEventListener("change",populateBookingServices);
 $("service").addEventListener("change",updateSummary);
 $("serviceTabs").addEventListener("click",e=>{
@@ -314,39 +345,76 @@ times.forEach(t=>{const o=document.createElement("option");o.value=t;o.textConte
 $("year").textContent=new Date().getFullYear();
 $("menuToggle").addEventListener("click",()=>$("navlinks").classList.toggle("open"));
 document.querySelectorAll(".navlinks a").forEach(a=>a.addEventListener("click",()=>$("navlinks").classList.remove("open")));
-$("themeToggle").addEventListener("click",()=>{const light=document.documentElement.dataset.theme!=="light";document.documentElement.dataset.theme=light?"light":"dark";localStorage.setItem("cfj_theme",light?"light":"dark")});
+$("themeToggle").addEventListener("click",()=>{
+ const light=document.documentElement.dataset.theme!=="light";
+ document.documentElement.dataset.theme=light?"light":"dark";localStorage.setItem("cfj_theme",light?"light":"dark");
+});
 if(localStorage.getItem("cfj_theme")==="light")document.documentElement.dataset.theme="light";
+
 function setupWhatsApp(){
  if(validBusinessNumber()){
   const link=whatsappUrl("Hello Clean Fix Joint, I would like to make an enquiry.");
   $("contactWhatsApp").href=link;$("floatWhatsApp").href=link;
   $("displayPhone").textContent="WhatsApp contact available";
  }else{
-  $("contactWhatsApp").addEventListener("click",e=>{e.preventDefault();$("booking").scrollIntoView({behavior:"smooth"});toast("Add your real WhatsApp number in the website settings first")});
-  $("floatWhatsApp").addEventListener("click",e=>{e.preventDefault();$("booking").scrollIntoView({behavior:"smooth"});toast("Add your real WhatsApp number in the website settings first")});
+  ["contactWhatsApp","floatWhatsApp"].forEach(id=>$(id).addEventListener("click",e=>{
+   e.preventDefault();$("booking").scrollIntoView({behavior:"smooth"});toast("Add the real shop WhatsApp number in the website settings first");
+  }));
  }
 }
-function renderAdmin(){
- const data=getBookings().sort((a,b)=>b.id-a.id);
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function formatDate(v){return v?new Date(v+"T00:00:00").toLocaleDateString("en-KE"):"—"}
+async function renderAdmin(){
+ const {data,error}=await supabase.from("bookings").select("*").order("created_at",{ascending:false});
+ if(error){$("adminTable").innerHTML='<div class="empty">Could not load bookings. Check the admin account and database policies.</div>';return}
  $("statTotal").textContent=data.length;
  $("statPending").textContent=data.filter(b=>b.status==="Pending").length;
  $("statConfirmed").textContent=data.filter(b=>b.status==="Confirmed").length;
- if(!data.length){$("adminTable").innerHTML='<div class="empty">No local demo booking requests yet.</div>';return}
- $("adminTable").innerHTML=`<table><thead><tr><th>Customer</th><th>Service</th><th>Date / time</th><th>Price</th><th>Status</th></tr></thead><tbody>${data.map(b=>`<tr><td>${escapeHtml(b.name)}<br><small>${escapeHtml(b.phone)}</small></td><td>${escapeHtml(b.service)}<br><small>${escapeHtml(b.staff)}</small></td><td>${escapeHtml(b.date)} · ${escapeHtml(b.time)}</td><td>KES ${Number(b.price).toLocaleString("en-KE")}</td><td><select class="status-select" data-id="${b.id}">${["Pending","Confirmed","Completed","Cancelled"].map(s=>`<option ${b.status===s?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table>`;
- document.querySelectorAll(".status-select").forEach(sel=>sel.addEventListener("change",()=>{const arr=getBookings();const item=arr.find(b=>String(b.id)===sel.dataset.id);if(item){item.status=sel.value;saveBookings(arr);renderAdmin()}}));
+ if(!data.length){$("adminTable").innerHTML='<div class="empty">No booking requests yet.</div>';return}
+ $("adminTable").innerHTML=`<table><thead><tr><th>Customer</th><th>Service</th><th>Date / time</th><th>Price</th><th>Status</th></tr></thead><tbody>${data.map(b=>`<tr><td>${escapeHtml(b.customer_name)}<br><small>${escapeHtml(b.phone)}</small></td><td>${escapeHtml(b.service)}<br><small>${escapeHtml(b.staff)}</small></td><td>${formatDate(b.appointment_date)} · ${escapeHtml(b.appointment_time)}</td><td>KES ${Number(b.price).toLocaleString("en-KE")}</td><td><select class="status-select" data-id="${b.id}">${["Pending","Confirmed","Completed","Cancelled"].map(s=>`<option value="${s}" ${b.status===s?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table>`;
+ document.querySelectorAll(".status-select").forEach(sel=>sel.addEventListener("change",async()=>{
+  sel.disabled=true;
+  const {error}=await supabase.from("bookings").update({status:sel.value}).eq("id",sel.dataset.id);
+  if(error){toast("Could not update booking status");sel.disabled=false;return}
+  toast("Booking status updated");await renderAdmin();
+ }));
 }
-function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-$("adminOpen").addEventListener("click",()=>{$("adminModal").classList.add("open");renderAdmin()});
+async function syncAdminSession(){
+ if(!configured)return;
+ const {data:{session}}=await supabase.auth.getSession();
+ const signedIn=!!session && (!ADMIN_EMAIL || ADMIN_EMAIL==="YOUR_ADMIN_EMAIL" || session.user.email?.toLowerCase()===ADMIN_EMAIL.toLowerCase());
+ $("adminAuth").hidden=signedIn;$("adminPanel").hidden=!signedIn;
+ if(signedIn){$("adminSignedIn").textContent="Signed in as "+session.user.email;await renderAdmin()}
+ else if(session){await supabase.auth.signOut()}
+}
+$("adminOpen").addEventListener("click",async()=>{
+ $("adminModal").classList.add("open");
+ if(!configured){$("adminAuthMessage").textContent="Connect Supabase first by adding the project URL and publishable key to the website settings.";return}
+ await syncAdminSession();
+});
 $("adminClose").addEventListener("click",()=>$("adminModal").classList.remove("open"));
 $("adminModal").addEventListener("click",e=>{if(e.target===$("adminModal"))$("adminModal").classList.remove("open")});
-$("clearBookings").addEventListener("click",()=>{if(confirm("Delete all booking requests saved in this browser?")){saveBookings([]);renderAdmin();toast("Local demo data cleared")}});
-$("exportBookings").addEventListener("click",()=>{
- const data=getBookings();if(!data.length){toast("No bookings to export");return}
- const cols=["name","phone","category","service","price","staff","date","time","payment","notes","status"];
- const csv=[cols.join(","),...data.map(b=>cols.map(k=>`"${String(b[k]??"").replace(/"/g,'""')}"`).join(","))].join("\n");
+$("adminLoginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!configured)return;
+ const button=e.submitter;button.disabled=true;
+ $("adminAuthMessage").textContent="Signing in…";
+ const {error}=await supabase.auth.signInWithPassword({email:$("adminEmail").value.trim(),password:$("adminPassword").value});
+ button.disabled=false;
+ if(error){$("adminAuthMessage").textContent="Sign-in failed. Check your email and password.";return}
+ $("adminAuthMessage").textContent="";await syncAdminSession();
+});
+$("adminSignOut").addEventListener("click",async()=>{await supabase.auth.signOut();$("adminPanel").hidden=true;$("adminAuth").hidden=false;toast("Signed out")});
+$("exportBookings").addEventListener("click",async()=>{
+ const {data,error}=await supabase.from("bookings").select("*").order("created_at",{ascending:false});
+ if(error||!data?.length){toast("No bookings available to export");return}
+ const cols=["customer_name","phone","category","service","price","staff","appointment_date","appointment_time","payment_preference","notes","status"];
+ const csv=[cols.join(","),...data.map(b=>cols.map(k=>'"'+String(b[k]??"").replace(/"/g,'""')+'"').join(","))].join("\n");
  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));const a=document.createElement("a");a.href=url;a.download="clean-fix-joint-bookings.csv";a.click();URL.revokeObjectURL(url);
 });
+$("clearBookings").hidden=true;
 renderServices();populateBookingServices();setupWhatsApp();
+if(configured)supabase.auth.onAuthStateChange(()=>{syncAdminSession()});
 </script>
 </body>
 </html>
