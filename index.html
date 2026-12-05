@@ -256,8 +256,8 @@ footer{border-top:1px solid var(--line);padding:35px 0;color:var(--muted);font-s
   PUBLIC browser settings: use your Supabase Project URL and publishable key.
   Never put a Supabase secret/service_role key in this file.
 */
-const SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+const SUPABASE_URL = "https://jbwpjoejrvoojcdsefqe.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zW7Yw3-jx4ghQ65j7dYU2g_gLeSHT6n";
 const ADMIN_EMAIL = "YOUR_ADMIN_EMAIL";
 const BUSINESS_WHATSAPP = "254700000000";
 
@@ -282,7 +282,7 @@ const services = [
 const times=["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00"];
 const $=id=>document.getElementById(id);
 const configured = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL) &&
-  !SUPABASE_URL.includes("YOUR_PROJECT_REF") &&
+  !SUPABASE_URL.includes("https://jbwpjoejrvoojcdsefqe.supabase.co") &&
   SUPABASE_PUBLISHABLE_KEY && !SUPABASE_PUBLISHABLE_KEY.includes("YOUR_");
 const supabase = configured ? window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY) : null;
 let activeCategory="Barbering";
