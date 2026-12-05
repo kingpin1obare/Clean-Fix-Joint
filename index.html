@@ -357,7 +357,8 @@ $("bookingForm").addEventListener("submit",async e=>{
   notes:$("notes").value.trim(),
   status:"Pending"
  };
- const {data:{user:bookingUser}}=await supabase.auth.getUser();\n const submit=e.submitter;submit.disabled=true;submit.textContent="SENDING REQUEST…";
+ const {data:{user:bookingUser}}=await supabase.auth.getUser();
+ const submit=e.submitter;submit.disabled=true;submit.textContent="SENDING REQUEST…";
  $("formMessage").textContent="Sending your request…";
  try{
   if(bookingUser)booking.user_id=bookingUser.id;\n  const {error}=await supabase.from("bookings").insert([booking]);
