@@ -511,6 +511,8 @@ $("bookingForm").addEventListener("submit",async e=>{
  $("formMessage").textContent="Request saved to your account. Opening WhatsApp…";
  if(validBusinessNumber())window.open(whatsappUrl(msg),"_blank","noopener");
  else {$("formMessage").textContent="Demo request saved locally. Set the real WhatsApp number in the website code to enable sending.";toast("Demo booking saved on this device");}
+ $("bookingForm").reset();
+ setTimeout(()=>window.location.reload(),3000);
 });
 $("category").addEventListener("change",populateBookingServices);
 $("service").addEventListener("change",updateSummary);
