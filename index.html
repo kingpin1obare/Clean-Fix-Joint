@@ -230,7 +230,7 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
     <div class="kicker">EST. 2026 · THARAKA</div>
     <h1>Sharp cuts.<br><span>Soft glam.</span></h1>
     <p>Fresh fades, beautiful hair and confidence-boosting beauty services — all under one roof. Choose your service and book your moment with Clean Fix Joint.</p>
-    <div class="hero-actions"><a class="btn" href="#booking">BOOK YOUR APPOINTMENT ↗</a><a class="btn outline" href="#services">EXPLORE SERVICES</a></div>
+    <div class="hero-actions"><a class="btn" id="heroPrimaryAction" href="#booking">BOOK YOUR APPOINTMENT ↗</a><a class="btn outline" href="#services">EXPLORE SERVICES</a></div>
     <div class="hero-note"><div><strong>BARBERING</strong>Clean cuts & fades</div><div><strong>BEAUTY</strong>Hair, nails & glam</div><div><strong>MON–SAT</strong>9 AM – 7 PM</div></div>
   </div>
   <div class="hero-visual"><div class="hero-photo style-showcase"><img src="https://bennystyle.com/haircut-styles.jpg" alt="Different men’s haircut styles including curly fade, mid fade, high fade, afro taper, buzz cut and mullet" loading="eager"></div><div class="hero-stamp"><strong>YOUR STYLE.</strong><span>Your rules. Our craft.</span></div></div>
@@ -406,7 +406,12 @@ function setOwnerPageView(isOwner){
   $("booking").hidden=isOwner;
   $("contactWhatsApp").hidden=isOwner;
   $("floatWhatsApp").hidden=isOwner;
-  document.querySelectorAll('a[href="#booking"]').forEach(link=>{link.hidden=isOwner;});
+  document.querySelectorAll('a[href="#booking"]:not(#heroPrimaryAction)').forEach(link=>{link.hidden=isOwner;});
+  const heroAction=$("heroPrimaryAction");
+  heroAction.hidden=false;
+  heroAction.textContent=isOwner?"ADMIN DASHBOARD":"BOOK YOUR APPOINTMENT ↗";
+  heroAction.href=isOwner?"#adminModal":"#booking";
+  heroAction.onclick=isOwner?(event)=>{event.preventDefault();$("adminOpen").click();}:null;
 }
 async function refreshAccount(){
  const {data:{session}}=await supabaseClient.auth.getSession();
