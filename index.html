@@ -332,14 +332,7 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
 
 <div class="modal" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
  <div class="modal-box"><div class="modal-head"><h2 id="adminTitle">Service management</h2><button class="close" id="adminClose" type="button">×</button></div>
-  <section id="ownerVerificationSection" hidden style="margin:18px 0 24px">
-   <h3 style="font:500 24px Oswald;margin-bottom:8px">Barbershop owner verification</h3>
-   <p style="color:var(--muted);font-size:12px;margin-bottom:12px">Review new owner registrations. Approve trusted owners to enable their account access, or reject requests that cannot be verified.</p>
-   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px"><button class="btn outline" id="refreshOwnerRequests" type="button">REFRESH OWNER REQUESTS</button></div>
-   <p class="form-message" id="ownerVerificationMessage" aria-live="polite"></p>
-   <div class="admin-table-wrap" id="ownerVerificationTable"></div>
-  </section>
-  <p style="color:var(--muted);font-size:12px;margin-bottom:15px">Manage customer bookings saved in the website. Change a service to Completed after it has been provided, and the customer will be able to review it.</p>
+   <p style="color:var(--muted);font-size:12px;margin-bottom:15px">Manage customer bookings saved in the website. Change a service to Completed after it has been provided, and the customer will be able to review it.</p>
   <div class="admin-stats"><div class="stat"><span>Total services</span><strong id="statTotal">0</strong></div><div class="stat"><span>Pending</span><strong id="statPending">0</strong></div><div class="stat"><span>Completed</span><strong id="statConfirmed">0</strong></div></div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px"><button class="btn outline" id="refreshServices" type="button">REFRESH BOOKINGS</button></div>
   <p class="form-message" id="adminMessage" aria-live="polite"></p>
@@ -411,15 +404,6 @@ const $=id=>document.getElementById(id);
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 async function refreshAccount(){
  const {data:{session}}=await supabaseClient.auth.getSession();
- if(session){
-  const {data:checkProfile}=await supabaseClient.from("profiles").select("role,approval_status").eq("id",session.user.id).maybeSingle();
-  if(checkProfile&&checkProfile.role==="owner_pending"&&checkProfile.approval_status!=="approved"){
-   await supabaseClient.auth.signOut();
-   $("loginMessage").textContent=checkProfile.approval_status==="rejected"?"Your owner application was not approved. Please contact Clean Fix Joint.":"Your owner application is awaiting Admin verification. You can log in after it is approved.";
-   $("loginGuest").hidden=false;$("accountSignedIn").hidden=true;$("loginOpen").hidden=false;$("registerOpen").hidden=false;$("profileOpen").hidden=true;$("adminOpen").hidden=true;
-   return;
-  }
- }
   $("loginGuest").hidden=!!session;
  $("accountSignedIn").hidden=!session;
  $("loginOpen").hidden=!!session;
@@ -433,8 +417,6 @@ async function refreshAccount(){
   $("accountRoleDescription").textContent="Your account is signed in, but its profile is not ready. Please contact the administrator.";
  }else if(profile.role==="admin"){
   $("accountRoleDescription").textContent="Administrator account. You can manage customer services from the Service Management dashboard.";
- }else if(profile.role==="owner_pending"){
-  $("accountRoleDescription").textContent="Barbershop owner request received. ";
  }else if(profile.role==="owner"){
   $("accountRoleDescription").textContent="Barbershop Owner account. You can manage customer services from the Service Management dashboard.";
  }else{
@@ -476,13 +458,9 @@ $("accountRegisterForm").addEventListener("submit",async e=>{
   $("registerModal").classList.remove("open");
   $("loginModal").classList.add("open");
   await refreshAccount();
-  if(requestedRole==="owner"&&!$("loginGuest").hidden){
-   $("loginMessage").textContent="Owner registration received. Please wait for Admin verification before logging in.";
-  }else if(requestedRole!=="owner"){
-   $("loginMessage").textContent="Account created successfully.";
-  }
+  $("loginMessage").textContent=requestedRole==="owner"?"Barbershop owner account created successfully.":"Account created successfully.";
  }else{
-  $("registerMessage").textContent=requestedRole==="owner"?"Owner registration received. Check your email, then wait for Admin verification before logging in.":"Registration received. Check your email for a confirmation link, then log in.";
+  $("registerMessage").textContent="Registration received. Check your email for a confirmation link, then log in.";
  }
 });
 $("accountSignOut").addEventListener("click",async()=>{
@@ -565,11 +543,9 @@ async function renderAdmin(){
  const {data:{session}}=await supabaseClient.auth.getSession();
  if(!session){message.textContent="Please log in with an approved Admin or Owner account.";return}
  const {data:profile,error:profileError}=await supabaseClient.from("profiles").select("role,approval_status").eq("id",session.user.id).maybeSingle();
- if(profileError||!profile||!["admin","owner"].includes(profile.role)||(profile.role==="owner"&&profile.approval_status!=="approved")){
+ if(profileError||!profile||!["admin","owner"].includes(profile.role)){
   message.textContent="You do not have permission to manage customer services.";return;
  }
- $("ownerVerificationSection").hidden=profile.role!=="admin";
- if(profile.role==="admin")await renderOwnerRequests();
  const {data,error}=await supabaseClient.from("customer_services").select("id,customer_name,phone,service,category,price,staff,appointment_date,appointment_time,status").order("created_at",{ascending:false});
  if(error){message.textContent="Could not load bookings: "+error.message;return}
  const rows=data||[];
@@ -587,26 +563,6 @@ async function renderAdmin(){
   await renderAdmin();
   await loadCustomerHistory();
   await populateReviewServices();
- }));
-}
-async function renderOwnerRequests(){
- const table=$("ownerVerificationTable"),message=$("ownerVerificationMessage");
- message.textContent="Loading owner applications…";table.innerHTML="";
- const {data,error}=await supabaseClient.rpc("admin_list_pending_owner_requests");
- if(error){message.textContent="Could not load owner applications: "+error.message;return}
- const rows=data||[];
- if(!rows.length){message.textContent="There are no owner applications waiting for verification.";table.innerHTML='<div class="empty">No pending owner applications.</div>';return}
- message.textContent=rows.length+" owner application(s) waiting for review.";
- table.innerHTML='<table><thead><tr><th>Owner</th><th>Email</th><th>Registered</th><th>Decision</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+escapeHtml(x.full_name||"Name not provided")+'</td><td>'+escapeHtml(x.email||"")+'</td><td>'+escapeHtml(x.created_at?new Date(x.created_at).toLocaleDateString():"")+'</td><td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" type="button" data-owner-action="approve" data-owner-id="'+escapeHtml(x.user_id)+'">APPROVE</button><button class="btn outline" type="button" data-owner-action="reject" data-owner-id="'+escapeHtml(x.user_id)+'">REJECT</button></div></td></tr>').join("")+'</tbody></table>';
- table.querySelectorAll("[data-owner-action]").forEach(button=>button.addEventListener("click",async()=>{
-  const decision=button.dataset.ownerAction;
-  if(!confirm((decision==="approve"?"Approve":"Reject")+" this barbershop owner application?"))return;
-  table.querySelectorAll("button").forEach(b=>b.disabled=true);
-  message.textContent="Saving decision…";
-  const {error:decisionError}=await supabaseClient.rpc("admin_review_owner_request",{target_user_id:button.dataset.ownerId,decision});
-  if(decisionError){message.textContent="Could not save decision: "+decisionError.message;table.querySelectorAll("button").forEach(b=>b.disabled=false);return}
-  toast(decision==="approve"?"Owner approved. They can now log in.":"Owner application rejected.");
-  await renderOwnerRequests();
  }));
 }
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -689,7 +645,6 @@ $("reviewForm").addEventListener("submit",async e=>{
 
 $("adminOpen").addEventListener("click",()=>{$("adminModal").classList.add("open");renderAdmin()});
 $("refreshServices").addEventListener("click",renderAdmin);
-$("refreshOwnerRequests").addEventListener("click",renderOwnerRequests);
 $("adminClose").addEventListener("click",()=>$("adminModal").classList.remove("open"));
 $("adminModal").addEventListener("click",e=>{if(e.target===$("adminModal"))$("adminModal").classList.remove("open")});
 
