@@ -242,7 +242,7 @@ footer{border-top:1px solid var(--line);padding:35px 0;color:var(--muted);font-s
 <script>
 /* SETUP: replace the sample business WhatsApp number below with the real number.
    Use international format without +, spaces or dashes, e.g. 2547XXXXXXXX. */
-const BUSINESS_WHATSAPP = "254700000000";
+const BUSINESS_WHATSAPP = "254791179250";
 const services = [
  {cat:"Barbering",name:"Classic Cut",price:250,mins:30,desc:"A clean, timeless haircut finished with care."},
  {cat:"Barbering",name:"Skin Fade",price:350,mins:45,desc:"A sharp, blended fade with a crisp finish."},
@@ -287,7 +287,7 @@ function updateSummary(){
 function getBookings(){try{return JSON.parse(localStorage.getItem("cfj_bookings")||"[]")}catch(e){return []}}
 function saveBookings(data){localStorage.setItem("cfj_bookings",JSON.stringify(data))}
 function toast(message){$("toast").textContent=message;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2600)}
-function validBusinessNumber(){return /^254\d{9}$/.test(BUSINESS_WHATSAPP)&&BUSINESS_WHATSAPP!=="254700000000"}
+function validBusinessNumber(){return /^254\d{9}$/.test(BUSINESS_WHATSAPP)&&BUSINESS_WHATSAPP!=="254791179250"}
 function whatsappUrl(message){return `https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(message)}`}
 $("bookingForm").addEventListener("submit",e=>{
  e.preventDefault();
