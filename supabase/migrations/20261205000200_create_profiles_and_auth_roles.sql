@@ -67,6 +67,25 @@ create trigger on_auth_user_created_clean_fix_joint
 after insert on auth.users
 for each row execute procedure public.handle_new_user();
 
+
+-- Backfill profiles for accounts that already existed before this trigger was installed.
+insert into public.profiles (id, full_name, role, approval_status)
+select
+  u.id,
+  left(coalesce(u.raw_user_meta_data ->> 'full_name', ''), 80),
+  case
+    when lower(coalesce(u.email, '')) = 'obarekingpin@gmail.com' then 'admin'
+    when u.raw_user_meta_data ->> 'requested_role' = 'owner' then 'owner_pending'
+    else 'customer'
+  end,
+  case
+    when lower(coalesce(u.email, '')) = 'obarekingpin@gmail.com' then 'approved'
+    when u.raw_user_meta_data ->> 'requested_role' = 'owner' then 'pending'
+    else 'approved'
+  end
+from auth.users u
+on conflict (id) do nothing;
+
 -- Admin approval for a barbershop owner can be performed in the Supabase SQL Editor:
 -- update public.profiles
 -- set role = 'owner', approval_status = 'approved', updated_at = now()
