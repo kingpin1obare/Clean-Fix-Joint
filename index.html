@@ -129,7 +129,7 @@ footer{border-top:1px solid var(--line);padding:35px 0;color:var(--muted);font-s
     <nav class="navlinks" id="navlinks" aria-label="Main navigation">
       <a href="#services">Services</a><a href="#gallery">Our work</a><a href="#offers">Offers</a><a href="#team">Our team</a><a href="#reviews">Reviews</a><a href="#contact">Find us</a>
     </nav>
-    <div class="nav-actions"><button class="icon-btn" id="themeToggle" aria-label="Toggle light and dark theme">☼</button><a class="btn" href="#booking">BOOK NOW</a><button class="icon-btn menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button></div>
+    <div class="nav-actions"><button class="btn outline" id="accountOpen" type="button">ACCOUNT</button><button class="icon-btn" id="themeToggle" aria-label="Toggle light and dark theme">☼</button><a class="btn" href="#booking">BOOK NOW</a><button class="icon-btn menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button></div>
   </div>
 </header>
 <main>
@@ -249,6 +249,33 @@ footer{border-top:1px solid var(--line);padding:35px 0;color:var(--muted);font-s
   </div>
  </div>
 </div>
+<div class="modal" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+ <div class="modal-box" style="max-width:520px">
+  <div class="modal-head"><h2 id="accountTitle">Your account</h2><button class="close" id="accountClose" type="button">CLOSE ✕</button></div>
+  <div id="accountGuest">
+   <div class="services-tabs"><button class="tab active" id="showLogin" type="button">LOG IN</button><button class="tab" id="showRegister" type="button">REGISTER</button></div>
+   <form id="accountLoginForm" class="form-grid">
+    <div class="field full"><label for="accountLoginEmail">Email address</label><input id="accountLoginEmail" type="email" autocomplete="username" required></div>
+    <div class="field full"><label for="accountLoginPassword">Password</label><input id="accountLoginPassword" type="password" autocomplete="current-password" required></div>
+    <div class="field full"><button class="btn" type="submit">LOG IN</button></div>
+   </form>
+   <form id="accountRegisterForm" class="form-grid" hidden>
+    <div class="field full"><label for="accountName">Full name</label><input id="accountName" maxlength="80" required autocomplete="name"></div>
+    <div class="field full"><label for="accountRegisterEmail">Email address</label><input id="accountRegisterEmail" type="email" required autocomplete="email"></div>
+    <div class="field full"><label for="accountRegisterPassword">Create password</label><input id="accountRegisterPassword" type="password" minlength="8" required autocomplete="new-password"><small>Use at least 8 characters.</small></div>
+    <div class="field full"><label for="accountRequestedRole">Account type</label><select id="accountRequestedRole"><option value="customer">Customer</option><option value="owner">Barbershop owner (approval required)</option></select></div>
+    <div class="field full"><button class="btn" type="submit">CREATE ACCOUNT</button></div>
+   </form>
+   <p class="form-message" id="accountMessage" aria-live="polite"></p>
+   <p style="color:var(--muted);font-size:11px;margin-top:10px">Admin accounts are created and managed privately. You cannot register yourself as an Admin.</p>
+  </div>
+  <div id="accountSignedIn" hidden>
+   <p id="accountWelcome" style="font-weight:700"></p>
+   <p id="accountRoleDescription" style="color:var(--muted);font-size:13px;margin:12px 0 20px"></p>
+   <button class="btn outline" id="accountSignOut" type="button">SIGN OUT</button>
+  </div>
+ </div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -330,10 +357,10 @@ $("bookingForm").addEventListener("submit",async e=>{
   notes:$("notes").value.trim(),
   status:"Pending"
  };
- const submit=e.submitter;submit.disabled=true;submit.textContent="SENDING REQUEST…";
+ const {data:{user:bookingUser}}=await supabase.auth.getUser();\n const submit=e.submitter;submit.disabled=true;submit.textContent="SENDING REQUEST…";
  $("formMessage").textContent="Sending your request…";
  try{
-  const {error}=await supabase.from("bookings").insert([booking]);
+  if(bookingUser)booking.user_id=bookingUser.id;\n  const {error}=await supabase.from("bookings").insert([booking]);
   if(error)throw error;
   $("formMessage").textContent="Your booking request has been received. The shop will contact you to confirm availability.";
   toast("Booking request received");
@@ -400,6 +427,72 @@ async function syncAdminSession(){
  if(signedIn){$("adminSignedIn").textContent="Signed in as "+session.user.email;await renderAdmin()}
  else if(session){await supabase.auth.signOut()}
 }
+
+let accountView="login";
+function setAccountView(view){
+ accountView=view;
+ $("accountLoginForm").hidden=view!=="login";
+ $("accountRegisterForm").hidden=view!=="register";
+ $("showLogin").classList.toggle("active",view==="login");
+ $("showRegister").classList.toggle("active",view==="register");
+ $("accountMessage").textContent="";
+}
+async function refreshAccount(){
+ const {data:{session}}=await supabase.auth.getSession();
+ $("accountGuest").hidden=!!session;
+ $("accountSignedIn").hidden=!session;
+ if(!session)return;
+ $("accountWelcome").textContent="Signed in as "+(session.user.user_metadata?.full_name||session.user.email);
+ const {data:profile,error}=await supabase.from("profiles").select("role,approval_status").eq("id",session.user.id).maybeSingle();
+ if(error||!profile){
+  $("accountRoleDescription").textContent="Your account profile is not ready yet. Please contact the shop administrator.";
+  return;
+ }
+ if(profile.role==="admin" && session.user.email?.toLowerCase()===ADMIN_EMAIL.toLowerCase()){
+  $("accountRoleDescription").textContent="Administrator account. You can use the Admin dashboard at the bottom of the website.";
+ }else if(profile.role==="owner" && profile.approval_status==="approved"){
+  $("accountRoleDescription").textContent="Barbershop Owner account approved. Owner tools can be enabled by the administrator.";
+ }else if(profile.role==="owner_pending"){
+  $("accountRoleDescription").textContent="Barbershop Owner request received. Your account is waiting for Admin approval. You can still use customer booking features.";
+ }else{
+  $("accountRoleDescription").textContent="Customer account. You can book appointments with Clean Fix Joint.";
+ }
+}
+$("accountOpen").addEventListener("click",async()=>{$("accountModal").classList.add("open");await refreshAccount()});
+$("accountClose").addEventListener("click",()=>$("accountModal").classList.remove("open"));
+$("accountModal").addEventListener("click",e=>{if(e.target===$("accountModal"))$("accountModal").classList.remove("open")});
+$("showLogin").addEventListener("click",()=>setAccountView("login"));
+$("showRegister").addEventListener("click",()=>setAccountView("register"));
+$("accountLoginForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!configured)return;
+ const button=e.submitter;button.disabled=true;$("accountMessage").textContent="Signing in…";
+ const {error}=await supabase.auth.signInWithPassword({email:$("accountLoginEmail").value.trim(),password:$("accountLoginPassword").value});
+ button.disabled=false;
+ if(error){$("accountMessage").textContent="Login failed. Check your email and password.";return}
+ await refreshAccount();
+});
+$("accountRegisterForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!configured)return;
+ const button=e.submitter;button.disabled=true;$("accountMessage").textContent="Creating your account…";
+ const requested=$("accountRequestedRole").value;
+ const {data,error}=await supabase.auth.signUp({
+  email:$("accountRegisterEmail").value.trim(),
+  password:$("accountRegisterPassword").value,
+  options:{data:{full_name:$("accountName").value.trim(),requested_role:requested}}
+ });
+ button.disabled=false;
+ if(error){$("accountMessage").textContent=error.message;return}
+ if(data.session){
+  await refreshAccount();
+  $("accountMessage").textContent=requested==="owner"?"Account created. Your Owner request is pending Admin approval.":"Account created successfully.";
+ }else{
+  $("accountMessage").textContent="Registration received. Check your email for a confirmation link, then log in. Owner accounts require Admin approval.";
+ }
+});
+$("accountSignOut").addEventListener("click",async()=>{
+ await supabase.auth.signOut();await refreshAccount();setAccountView("login");toast("Signed out");
+});
+
 $("adminOpen").addEventListener("click",async()=>{
  $("adminModal").classList.add("open");
  if(!configured){$("adminAuthMessage").textContent="Connect Supabase first by adding the project URL and publishable key to the website settings.";return}
@@ -427,7 +520,7 @@ $("exportBookings").addEventListener("click",async()=>{
 });
 $("clearBookings").hidden=true;
 renderServices();populateBookingServices();setupWhatsApp();
-if(configured)supabase.auth.onAuthStateChange(()=>{syncAdminSession()});
+if(configured)supabase.auth.onAuthStateChange(()=>{syncAdminSession();if($("accountModal").classList.contains("open"))refreshAccount()});
 </script>
 </body>
 </html>
