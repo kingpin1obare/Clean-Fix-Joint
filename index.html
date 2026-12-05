@@ -475,26 +475,36 @@ $("accountSignOut").addEventListener("click",async()=>{
  await supabaseClient.auth.signOut();await refreshAccount();$("loginMessage").textContent="You have signed out.";
 });
 supabaseClient.auth.onAuthStateChange(()=>{refreshAccount();updateReviewAccess();populateReviewServices();loadCustomerHistory()});
-let activeCategory="Barbering";
+let activeCategory="Barbering",shopServicesPublic=[],shopStaffPublic=[];
+async function loadPublicShopData(){
+ const [s,t]=await Promise.all([supabaseClient.from("shop_services").select("id,owner_id,category,name,description,price,duration_minutes").eq("active",true),supabaseClient.from("shop_staff").select("id,owner_id,full_name,role_title").eq("active",true)]);
+ if(!s.error)shopServicesPublic=s.data||[];if(!t.error)shopStaffPublic=t.data||[];
+ renderServices();populateBookingServices();
+}
+function updateStaffOptions(ownerId){
+ const sel=$("staff"),people=ownerId?shopStaffPublic.filter(x=>x.owner_id===ownerId):[];
+ sel.innerHTML='<option value="">First available</option>'+people.map(x=>'<option value="staff:'+x.id+'">'+escapeHtml(x.full_name)+' — '+escapeHtml(x.role_title||"Staff")+'</option>').join("");
+}
 function renderServices(){
- const shown=activeCategory==="All"?services:services.filter(s=>s.cat===activeCategory);
- $("serviceGrid").innerHTML=shown.map(s=>`<article class="service-card"><div class="service-top"><h3>${s.name}</h3><span class="price">KES ${s.price.toLocaleString("en-KE")}</span></div><p>${s.desc}</p><div class="service-foot"><span>${s.mins} MIN</span><a class="text-link choose-service" href="#booking" data-name="${s.name}">BOOK SERVICE →</a></div></article>`).join("");
- document.querySelectorAll(".choose-service").forEach(a=>a.addEventListener("click",()=>selectService(a.dataset.name)));
+ const list=[...services.map(s=>({...s,shopId:""})),...shopServicesPublic.map(s=>({cat:s.category,name:s.name,price:Number(s.price),mins:s.duration_minutes,desc:s.description||"",shopId:s.id}))];
+ const shown=activeCategory==="All"?list:list.filter(s=>s.cat===activeCategory);
+ $("serviceGrid").innerHTML=shown.map(s=>'<article class="service-card"><div class="service-top"><h3>'+escapeHtml(s.name)+'</h3><span class="price">KES '+s.price.toLocaleString("en-KE")+'</span></div><p>'+escapeHtml(s.desc)+'</p><div class="service-foot"><span>'+s.mins+' MIN</span><a class="text-link choose-service" href="#booking" data-name="'+escapeHtml(s.name)+'" data-shop-id="'+s.shopId+'">BOOK SERVICE →</a></div></article>').join("");
+ document.querySelectorAll(".choose-service").forEach(a=>a.addEventListener("click",()=>selectService(a.dataset.name,a.dataset.shopId)));
 }
 function populateBookingServices(){
- const cat=$("category").value;
- const list=services.filter(s=>s.cat===cat);
- $("service").innerHTML=list.map(s=>`<option value="${s.name}">${s.name} — KES ${s.price.toLocaleString("en-KE")}</option>`).join("");
+ const cat=$("category").value,base=services.filter(s=>s.cat===cat),shop=shopServicesPublic.filter(s=>s.category===cat);
+ $("service").innerHTML=base.map(s=>'<option value="base:'+escapeHtml(s.name)+'">'+escapeHtml(s.name)+' — KES '+s.price.toLocaleString("en-KE")+'</option>').join("")+shop.map(s=>'<option value="shop:'+s.id+'">'+escapeHtml(s.name)+' — KES '+Number(s.price).toLocaleString("en-KE")+'</option>').join("");
  updateSummary();
 }
-function selectService(name){
- const item=services.find(s=>s.name===name);
- if(!item)return;
- $("category").value=item.cat;populateBookingServices();$("service").value=name;updateSummary();
+function selectService(name,shopId){
+ const item=shopId?shopServicesPublic.find(s=>s.id===shopId):services.find(s=>s.name===name);
+ if(!item)return;$("category").value=shopId?item.category:item.cat;populateBookingServices();$("service").value=shopId?"shop:"+shopId:"base:"+name;updateSummary();
 }
 function updateSummary(){
- const s=services.find(x=>x.name===$("service").value);
- $("bookingSummary").innerHTML=s?`<span>YOUR SELECTION</span><br><strong>${s.name} · KES ${s.price.toLocaleString("en-KE")}</strong><br>${s.mins} minutes · ${s.cat}`:"Choose a service to see your estimated price.";
+ const value=$("service").value,isShop=value.startsWith("shop:"),s=isShop?shopServicesPublic.find(x=>x.id===value.slice(5)):services.find(x=>x.name===value.slice(5));
+ const price=Number(s?.price),mins=isShop?s?.duration_minutes:s?.mins,cat=isShop?s?.category:s?.cat;
+ $("bookingSummary").innerHTML=s?'<span>YOUR SELECTION</span><br><strong>'+escapeHtml(s.name)+' · KES '+price.toLocaleString("en-KE")+'</strong><br>'+mins+' minutes · '+cat:"Choose a service to see your estimated price.";
+ updateStaffOptions(isShop?s.owner_id:null);
 }
 function getBookings(){try{return JSON.parse(localStorage.getItem("cfj_bookings")||"[]")}catch(e){return []}}
 function saveBookings(data){localStorage.setItem("cfj_bookings",JSON.stringify(data))}
@@ -503,15 +513,15 @@ function validBusinessNumber(){return /^254\d{9}$/.test(BUSINESS_WHATSAPP)&&BUSI
 function whatsappUrl(message){return `https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(message)}`}
 $("bookingForm").addEventListener("submit",async e=>{
  e.preventDefault();
- const name=$("customerName").value.trim(),phone=$("customerPhone").value.trim(),date=$("date").value,time=$("time").value,service=$("service").value;
- if(!name||!phone||!date||!time||!service){$("formMessage").textContent="Please complete all required fields.";return}
+ const name=$("customerName").value.trim(),phone=$("customerPhone").value.trim(),date=$("date").value,time=$("time").value,serviceValue=$("service").value,isShop=serviceValue.startsWith("shop:"),chosen=isShop?shopServicesPublic.find(s=>s.id===serviceValue.slice(5)):services.find(s=>s.name===serviceValue.slice(5)),service=chosen?.name||"";
+ if(!name||!phone||!date||!time||!chosen){$("formMessage").textContent="Please complete all required fields.";return}
  if(!/^[+()\d\s-]{8,20}$/.test(phone)){$("formMessage").textContent="Please enter a valid phone number.";return}
- const chosen=services.find(s=>s.name===service);
- const booking={id:Date.now(),name,phone,category:$("category").value,service,price:chosen.price,staff:$("staff").value,date,time,payment:$("payment").value,notes:$("notes").value.trim(),status:"Pending"};
+ const category=isShop?chosen.category:chosen.cat,price=Number(chosen.price),staffValue=$("staff").value,staffId=staffValue.startsWith("staff:")?staffValue.slice(6):null,staff=$("staff").selectedOptions[0]?.textContent||"First available";
+ const booking={id:Date.now(),name,phone,category,service,price,staff,date,time,payment:$("payment").value,notes:$("notes").value.trim(),status:"Pending"};
  const all=getBookings();all.push(booking);saveBookings(all);
  const {data:{session}}=await supabaseClient.auth.getSession();
  if(!session){$("formMessage").textContent="Please log in before booking so this service can be saved in your account history.";openLogin();return}
- const {error:storeError}=await supabaseClient.from("customer_services").insert({user_id:session.user.id,customer_name:name,phone,service,category:booking.category,price:chosen.price,staff:booking.staff,appointment_date:date,appointment_time:time,notes:booking.notes,status:"pending"});
+ const {error:storeError}=await supabaseClient.from("customer_services").insert({user_id:session.user.id,owner_id:isShop?chosen.owner_id:null,shop_service_id:isShop?chosen.id:null,staff_id:staffId,customer_name:name,phone,service,category:booking.category,price,staff:booking.staff,appointment_date:date,appointment_time:time,notes:booking.notes,status:"pending"});
  if(storeError){$("formMessage").textContent="Could not save your service request: "+storeError.message;return}
  const msg=`Hello Clean Fix Joint! I'd like to request an appointment:\nName: ${name}\nPhone: ${phone}\nService: ${service} (${booking.category})\nPrice estimate: KES ${chosen.price}\nPreferred staff: ${booking.staff}\nDate: ${date}\nTime: ${time}\nPayment preference: ${booking.payment}\nNotes: ${booking.notes||"None"}\nPlease confirm availability.`;
  $("formMessage").textContent="Request saved to your account. Opening WhatsApp…";
@@ -679,7 +689,7 @@ $("refreshServices").addEventListener("click",renderAdmin);
 $("adminClose").addEventListener("click",()=>$("adminModal").classList.remove("open"));
 $("adminModal").addEventListener("click",e=>{if(e.target===$("adminModal"))$("adminModal").classList.remove("open")});
 
-renderServices();populateBookingServices();setupWhatsApp();populateReviewServices();loadCustomerHistory();loadReviews();updateReviewAccess();
+loadPublicShopData();setupWhatsApp();populateReviewServices();loadCustomerHistory();loadReviews();updateReviewAccess();
 </script>
 </body>
 </html>
