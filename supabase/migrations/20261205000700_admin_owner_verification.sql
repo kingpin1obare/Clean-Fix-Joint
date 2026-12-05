@@ -38,6 +38,13 @@ begin
 end;
 $$;
 
+-- Put previously auto-approved owner accounts back into the verification queue.
+update public.profiles
+set role = 'owner_pending',
+    approval_status = 'pending',
+    updated_at = now()
+where role = 'owner';
+
 -- Admin-only list of owner applications awaiting verification.
 create or replace function public.admin_list_pending_owner_requests()
 returns table (
