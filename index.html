@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Clean Fix Joint — premium barbering and beauty services in Tharaka. Explore services, view our work and book an appointment.">
+<meta name="theme-color" content="#171713">
+<title>Clean Fix Joint | Barbering & Beauty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#171713;--surface:#211f19;--surface2:#29261f;--text:#f5f0e6;--muted:#b9b1a2;--gold:#e8b44c;--gold2:#f4ca75;--rust:#bd5b40;--line:#3c382f;--green:#7fc49a;--shadow:0 20px 60px #0005}
+[data-theme="light"]{--bg:#f7f3eb;--surface:#fffdf8;--surface2:#eee8dc;--text:#211f19;--muted:#716b60;--gold:#a66c12;--gold2:#81520b;--rust:#a9432e;--line:#ded6c8;--green:#26794a;--shadow:0 20px 60px #34250d12}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;line-height:1.6}
+a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}button,a{ -webkit-tap-highlight-color:transparent}
+img{max-width:100%;display:block}
+.container{width:min(1160px,calc(100% - 40px));margin:auto}
+.display,h1,h2,h3,.brand{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.025em}
+.topbar{background:var(--gold);color:#171713;text-align:center;padding:8px 15px;font-size:12px;font-weight:700;letter-spacing:.08em}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav{min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:22px}
+.brand-wrap{display:flex;align-items:center;gap:12px}
+.brand-mark{width:42px;height:42px;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font:700 22px Oswald}
+.brand{font-size:24px;line-height:1.05}.brand small{display:block;font:600 9px "DM Sans";letter-spacing:.2em;color:var(--muted);margin-top:5px}
+.navlinks{display:flex;align-items:center;gap:24px}.navlinks a{font-size:13px;color:var(--muted);font-weight:600}.navlinks a:hover{color:var(--gold)}
+.nav-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{border:1px solid var(--line);background:transparent;color:var(--text);width:40px;height:40px;cursor:pointer;border-radius:50%}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;border:1px solid var(--gold);background:var(--gold);color:#171713;padding:12px 19px;font-size:13px;font-weight:800;letter-spacing:.04em;cursor:pointer;transition:.2s}
+.btn:hover{background:var(--gold2);transform:translateY(-2px)}
+.btn.outline{background:transparent;color:var(--gold)}.btn.outline:hover{background:var(--gold);color:#171713}
+.menu-toggle{display:none}
+.hero{min-height:620px;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:42px;padding-top:65px;padding-bottom:75px}
+.kicker{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font-weight:800;display:flex;align-items:center;gap:10px}
+.kicker:before{content:"";width:30px;height:1px;background:var(--gold)}
+h1{font-size:clamp(58px,8vw,106px);line-height:.98;margin:20px 0}
+h1 span{color:var(--gold)}
+.hero-copy>p{max-width:520px;color:var(--muted);font-size:16px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.hero-note{display:flex;gap:22px;margin-top:40px;color:var(--muted);font-size:12px}
+.hero-note strong{display:block;color:var(--text);font-size:16px}
+.hero-visual{position:relative;min-height:490px}
+.hero-photo{position:absolute;inset:0 28px 28px 0;background:linear-gradient(180deg,#17171300,#17171355),url("https://images.unsplash.com/photo-1509733050456-4e5f4f6e8f89?auto=format&fit=crop&w=1100&q=85") center/cover;border:1px solid var(--line)}
+.hero-stamp{position:absolute;right:0;bottom:0;background:var(--gold);color:#171713;padding:22px 25px;max-width:205px;box-shadow:var(--shadow)}
+.hero-stamp strong{font:600 28px Oswald;display:block}.hero-stamp span{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.section{padding:90px 0}
+.section.alt{background:var(--surface);border-block:1px solid var(--line)}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:25px;margin-bottom:34px}
+.section-head h2{font-size:clamp(38px,5vw,58px);line-height:1}
+.section-head p{max-width:440px;color:var(--muted);font-size:14px}
+.services-tabs{display:flex;gap:9px;flex-wrap:wrap;margin:25px 0}
+.tab{background:transparent;border:1px solid var(--line);color:var(--muted);padding:9px 17px;cursor:pointer;font-size:12px;font-weight:700}
+.tab.active,.tab:hover{background:var(--gold);border-color:var(--gold);color:#171713}
+.service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.service-card{padding:23px;border:1px solid var(--line);background:var(--bg);transition:.2s}
+.service-card:hover{border-color:var(--gold);transform:translateY(-3px)}
+.service-top{display:flex;justify-content:space-between;gap:15px;align-items:start}
+.service-card h3{font-size:19px}.price{color:var(--gold);font:500 24px Oswald;white-space:nowrap}
+.service-card p{color:var(--muted);font-size:12px;margin:10px 0 17px;min-height:38px}
+.service-foot{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px}
+.text-link{color:var(--gold);font-size:12px;font-weight:800}
+.gallery-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;grid-template-rows:220px 220px;gap:14px}
+.gallery-item{position:relative;overflow:hidden;background:var(--surface2)}
+.gallery-item:first-child{grid-row:span 2}
+.gallery-item img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.gallery-item:hover img{transform:scale(1.06)}
+.gallery-label{position:absolute;bottom:0;left:0;right:0;padding:30px 16px 14px;background:linear-gradient(transparent,#000b);color:#fff;font:500 19px Oswald;text-transform:uppercase}
+.offer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.offer{border:1px solid var(--line);padding:27px;background:var(--bg);position:relative}
+.offer.featured{border-color:var(--gold);background:var(--surface2)}
+.offer-tag{color:var(--gold);font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+.offer h3{font-size:25px;margin:13px 0 7px}.offer p{font-size:13px;color:var(--muted);min-height:48px}
+.offer .offer-price{font:500 32px Oswald;color:var(--gold);margin:17px 0}
+.team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.team-card{background:var(--surface);border:1px solid var(--line)}
+.team-photo{height:250px;background:var(--surface2);overflow:hidden}
+.team-photo img{width:100%;height:100%;object-fit:cover}
+.team-info{padding:18px}.team-info h3{font-size:21px}.team-info p{color:var(--muted);font-size:12px}
+.reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.review{padding:25px;background:var(--surface);border:1px solid var(--line)}
+.stars{color:var(--gold);letter-spacing:3px}.review blockquote{font-size:14px;margin:14px 0 20px}.review cite{font-style:normal;color:var(--muted);font-size:12px}
+.booking-layout{display:grid;grid-template-columns:.75fr 1.25fr;gap:45px;align-items:start}
+.booking-aside{position:sticky;top:115px}.booking-aside h2{font-size:clamp(42px,5vw,60px);line-height:1;margin:15px 0}
+.booking-aside p{color:var(--muted);font-size:14px;margin-bottom:24px}
+.info-line{border-top:1px solid var(--line);padding:14px 0;font-size:13px}.info-line span{display:block;color:var(--muted);font-size:11px}
+.booking-form{background:var(--surface);border:1px solid var(--line);padding:28px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field.full{grid-column:1/-1}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:7px}
+.field input,.field select,.field textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);padding:13px;outline:none;border-radius:0}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}
+.field small{color:var(--muted);font-size:10px}
+.booking-summary{border:1px dashed var(--line);padding:15px;margin:20px 0;color:var(--muted);font-size:12px}
+.booking-summary strong{color:var(--gold);font-size:16px}
+.form-message{font-size:12px;color:var(--green);margin-top:12px;min-height:18px}
+.location-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.map-placeholder{min-height:290px;background:var(--surface2);border:1px solid var(--line);display:grid;place-items:center;text-align:center;padding:25px}
+.map-placeholder strong{font:500 28px Oswald;display:block}
+.contact-card{padding:25px;border:1px solid var(--line);background:var(--surface)}
+.contact-card p{color:var(--muted);font-size:13px;margin:10px 0 20px}
+footer{border-top:1px solid var(--line);padding:35px 0;color:var(--muted);font-size:12px}
+.footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.footer-links{display:flex;gap:18px;flex-wrap:wrap}
+.whatsapp-float{position:fixed;right:22px;bottom:22px;z-index:30;background:#20b96b;color:#fff;padding:14px 18px;border-radius:40px;font-size:12px;font-weight:800;box-shadow:var(--shadow)}
+.admin-link{background:none;border:0;color:var(--muted);font-size:11px;cursor:pointer;text-decoration:underline}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:50;padding:20px;overflow:auto}
+.modal.open{display:block}
+.modal-box{max-width:900px;margin:5vh auto;background:var(--bg);border:1px solid var(--line);padding:25px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px}
+.modal-head h2{font-size:30px}
+.close{background:none;border:1px solid var(--line);color:var(--text);padding:7px 12px;cursor:pointer}
+.admin-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.stat{background:var(--surface);padding:16px;border:1px solid var(--line)}.stat strong{display:block;font:500 28px Oswald;color:var(--gold)}
+.admin-table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--gold)}
+.status-select{background:var(--surface);color:var(--text);border:1px solid var(--line);padding:6px}
+.empty{text-align:center;color:var(--muted);padding:30px}
+.toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,20px);background:var(--green);color:#102217;padding:12px 18px;font-size:12px;font-weight:800;opacity:0;transition:.25s;z-index:80;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:850px){.navlinks{display:none;position:absolute;top:78px;left:0;right:0;background:var(--bg);padding:20px;border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start}.navlinks.open{display:flex}.menu-toggle{display:block}.hero{grid-template-columns:1fr;padding-top:55px}.hero-visual{min-height:390px}.service-grid,.offer-grid,.team-grid,.reviews-grid{grid-template-columns:repeat(2,1fr)}.booking-layout{grid-template-columns:1fr}.booking-aside{position:static}.gallery-grid{grid-template-rows:190px 190px}.section{padding:70px 0}}
+@media(max-width:580px){.container{width:min(100% - 28px,1160px)}.nav{min-height:68px}.brand{font-size:20px}.brand-mark{width:37px;height:37px}.navlinks{top:68px}.nav-actions .btn{padding:10px 12px;font-size:11px}.hero{min-height:0;padding:48px 0 60px}h1{font-size:64px}.hero-visual{min-height:320px}.hero-note{gap:15px}.section-head{display:block}.section-head p{margin-top:14px}.service-grid,.offer-grid,.team-grid,.reviews-grid{grid-template-columns:1fr}.gallery-grid{grid-template-columns:1fr 1fr;grid-template-rows:180px 180px 180px}.gallery-item:first-child{grid-row:span 2}.booking-form{padding:18px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.location-grid{grid-template-columns:1fr}.admin-stats{grid-template-columns:1fr 1fr}.whatsapp-float{right:12px;bottom:12px;padding:12px 15px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="topbar">LOOK GOOD. FEEL GOOD. WALK OUT CONFIDENT. &nbsp; · &nbsp; THARAKA</div>
+<header>
+  <div class="container nav">
+    <a class="brand-wrap" href="#home" aria-label="Clean Fix Joint home"><span class="brand-mark">CF</span><span class="brand">Clean Fix Joint<small>BARBERSHOP & BEAUTY SALON</small></span></a>
+    <nav class="navlinks" id="navlinks" aria-label="Main navigation">
+      <a href="#services">Services</a><a href="#gallery">Our work</a><a href="#offers">Offers</a><a href="#team">Our team</a><a href="#reviews">Reviews</a><a href="#contact">Find us</a>
+    </nav>
+    <div class="nav-actions"><button class="icon-btn" id="themeToggle" aria-label="Toggle light and dark theme">☼</button><a class="btn" href="#booking">BOOK NOW</a><button class="icon-btn menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button></div>
+  </div>
+</header>
+<main>
+<section class="container hero" id="home">
+  <div class="hero-copy">
+    <div class="kicker">EST. 2026 · THARAKA</div>
+    <h1>Sharp cuts.<br><span>Soft glam.</span></h1>
+    <p>Fresh fades, beautiful hair and confidence-boosting beauty services — all under one roof. Choose your service and book your moment with Clean Fix Joint.</p>
+    <div class="hero-actions"><a class="btn" href="#booking">BOOK YOUR APPOINTMENT ↗</a><a class="btn outline" href="#services">EXPLORE SERVICES</a></div>
+    <div class="hero-note"><div><strong>BARBERING</strong>Clean cuts & fades</div><div><strong>BEAUTY</strong>Hair, nails & glam</div><div><strong>MON–SAT</strong>9 AM – 7 PM</div></div>
+  </div>
+  <div class="hero-visual"><div class="hero-photo" role="img" aria-label="Barbershop styling photograph"></div><div class="hero-stamp"><strong>YOUR STYLE.</strong><span>Your rules. Our craft.</span></div></div>
+</section>
+
+<section class="section alt" id="services"><div class="container">
+  <div class="section-head"><div><div class="kicker">THE MENU</div><h2>Services & pricing</h2></div><p>From a clean everyday cut to a full beauty refresh, find the service that fits your style. Prices are shown in Kenyan shillings.</p></div>
+  <div class="services-tabs" id="serviceTabs"><button class="tab active" data-cat="Barbering">BARBERING</button><button class="tab" data-cat="Beauty">BEAUTY</button><button class="tab" data-cat="All">VIEW ALL</button></div>
+  <div class="service-grid" id="serviceGrid"></div>
+</div></section>
+
+<section class="section" id="gallery"><div class="container">
+  <div class="section-head"><div><div class="kicker">THE CRAFT</div><h2>Fresh from the chair</h2></div><p>A little inspiration for your next visit. Replace these sample photographs with real Clean Fix Joint client work, shared with permission.</p></div>
+  <div class="gallery-grid">
+    <div class="gallery-item"><img loading="lazy" src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=900&q=80" onerror="this.src='https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=900&q=80'" alt="Barber giving a haircut"><span class="gallery-label">The perfect fade</span></div>
+    <div class="gallery-item"><img loading="lazy" src="https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?auto=format&fit=crop&w=700&q=80" alt="Hair styling"><span class="gallery-label">Hair artistry</span></div>
+    <div class="gallery-item"><img loading="lazy" src="https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=700&q=80" alt="Nail art"><span class="gallery-label">Nail details</span></div>
+    <div class="gallery-item"><img loading="lazy" src="https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?auto=format&fit=crop&w=700&q=80" alt="Beauty makeup look"><span class="gallery-label">Soft glam</span></div>
+    <div class="gallery-item"><img loading="lazy" src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=700&q=80" alt="Beauty products and styling"><span class="gallery-label">Beauty moments</span></div>
+  </div>
+</div></section>
+
+<section class="section alt" id="offers"><div class="container">
+  <div class="section-head"><div><div class="kicker">GOOD STYLE, GOOD VALUE</div><h2>Special offers</h2></div><p>Bundle your favourite services and make your next visit even better. Confirm current offers with our team before booking.</p></div>
+  <div class="offer-grid">
+    <article class="offer"><span class="offer-tag">BARBERING</span><h3>Fresh Start</h3><p>Classic cut and beard line-up.</p><div class="offer-price">KES 350</div><a class="text-link offer-book" href="#booking" data-service="Cut + Beard">BOOK THIS OFFER →</a></article>
+    <article class="offer featured"><span class="offer-tag">BEAUTY · POPULAR</span><h3>Hands & Feet</h3><p>Manicure and pedicure refresh.</p><div class="offer-price">KES 550</div><a class="text-link offer-book" href="#booking" data-service="Manicure + Pedicure">BOOK THIS OFFER →</a></article>
+    <article class="offer"><span class="offer-tag">YOUR OCCASION</span><h3>Full Glam</h3><p>Hair styling and day or evening makeup.</p><div class="offer-price">KES 1,000</div><a class="text-link offer-book" href="#booking" data-service="Full Glam Package">BOOK THIS OFFER →</a></article>
+  </div>
+  <p style="color:var(--muted);font-size:11px;margin-top:14px">Offer prices are suggested examples. Confirm and update them to match your actual business pricing.</p>
+</div></section>
+
+<section class="section" id="team"><div class="container">
+  <div class="section-head"><div><div class="kicker">THE PEOPLE BEHIND THE LOOK</div><h2>Meet the team</h2></div><p>Skilled hands, good energy and attention to detail. Add your real team members and their photos here.</p></div>
+  <div class="team-grid">
+    <article class="team-card"><div class="team-photo"><img loading="lazy" src="https://images.unsplash.com/photo-1501195019191-6c6b8b4a5f8b?auto=format&fit=crop&w=700&q=80" alt="Barber portrait"></div><div class="team-info"><h3>Lead Barber</h3><p>Fades · Classic cuts · Beard grooming</p></div></article>
+    <article class="team-card"><div class="team-photo"><img loading="lazy" src="https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=crop&w=700&q=80" alt="Hair stylist portrait"></div><div class="team-info"><h3>Hair Stylist</h3><p>Braids · Twists · Hair styling</p></div></article>
+    <article class="team-card"><div class="team-photo"><img loading="lazy" src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=700&q=80" alt="Beauty professional portrait"></div><div class="team-info"><h3>Beauty Specialist</h3><p>Nails · Makeup · Skin · Lashes</p></div></article>
+  </div>
+</div></section>
+
+<section class="section alt" id="reviews"><div class="container">
+  <div class="section-head"><div><div class="kicker">KIND WORDS</div><h2>Client love</h2></div><p>Your experience matters. Add genuine customer feedback here after receiving permission to publish it.</p></div>
+  <div class="reviews-grid">
+    <article class="review"><div class="stars">★★★★★</div><blockquote>“Add a real customer review about their haircut experience here.”</blockquote><cite>— Customer review placeholder</cite></article>
+    <article class="review"><div class="stars">★★★★★</div><blockquote>“Add a real customer review about a beauty service here.”</blockquote><cite>— Customer review placeholder</cite></article>
+    <article class="review"><div class="stars">★★★★★</div><blockquote>“Add a real customer review about the service and atmosphere here.”</blockquote><cite>— Customer review placeholder</cite></article>
+  </div>
+</div></section>
+
+<section class="section" id="booking"><div class="container booking-layout">
+  <aside class="booking-aside"><div class="kicker">RESERVE YOUR TIME</div><h2>Book your chair.</h2><p>Tell us what you need and when you would like to visit. Your request will be prepared for WhatsApp confirmation with our team.</p>
+    <div class="info-line"><strong>Opening hours</strong><span>Monday – Saturday · 9:00 AM – 7:00 PM</span></div>
+    <div class="info-line"><strong>Booking note</strong><span>Your appointment is not confirmed until the shop replies.</span></div>
+    <div class="info-line"><strong>Payment</strong><span>Confirm accepted payment methods with the shop.</span></div>
+  </aside>
+  <form class="booking-form" id="bookingForm">
+    <div class="form-grid">
+      <div class="field"><label for="customerName">Your full name *</label><input id="customerName" required maxlength="70" placeholder="e.g. Brian Mwangi"></div>
+      <div class="field"><label for="customerPhone">Phone number *</label><input id="customerPhone" required type="tel" maxlength="20" placeholder="e.g. 07XX XXX XXX"></div>
+      <div class="field"><label for="category">Choose a department *</label><select id="category"><option>Barbering</option><option>Beauty</option></select></div>
+      <div class="field"><label for="service">Choose a service *</label><select id="service" required></select></div>
+      <div class="field"><label for="staff">Preferred team member</label><select id="staff"><option>First available</option><option>Lead Barber</option><option>Hair Stylist</option><option>Beauty Specialist</option></select></div>
+      <div class="field"><label for="date">Appointment date *</label><input id="date" type="date" required></div>
+      <div class="field"><label for="time">Preferred time *</label><select id="time" required><option value="">Select a time</option></select><small>Slots are requests; staff will confirm availability.</small></div>
+      <div class="field"><label for="payment">Payment preference</label><select id="payment"><option>Pay at the shop</option><option>M-Pesa (confirm with shop)</option></select></div>
+      <div class="field full"><label for="notes">Anything we should know? (optional)</label><textarea id="notes" rows="3" maxlength="300" placeholder="Style preference, inspiration or other details..."></textarea></div>
+    </div>
+    <div class="booking-summary" id="bookingSummary">Choose a service to see your estimated price.</div>
+    <button class="btn" type="submit" style="width:100%">SEND BOOKING REQUEST ON WHATSAPP ↗</button>
+    <p class="form-message" id="formMessage" aria-live="polite"></p>
+    <p style="color:var(--muted);font-size:10px;margin-top:8px">Submitting saves a request in this browser and opens WhatsApp. It does not guarantee an appointment until the shop confirms.</p>
+  </form>
+</div></section>
+
+<section class="section alt" id="contact"><div class="container">
+  <div class="section-head"><div><div class="kicker">COME THROUGH</div><h2>Find Clean Fix Joint</h2></div><p>We look forward to welcoming you. Contact us to confirm the exact location and today's availability.</p></div>
+  <div class="location-grid">
+    <div class="map-placeholder"><div><div class="kicker" style="justify-content:center">VISIT THE SHOP</div><strong>THARAKA, KENYA</strong><p style="color:var(--muted);font-size:12px;margin-top:8px">Add your exact street, landmark or Google Maps link here.</p></div></div>
+    <div class="contact-card"><div class="kicker">LET'S TALK</div><h3 style="font:500 30px Oswald;margin-top:8px">Your next look starts here.</h3><p>For prices, directions, group bookings or appointment changes, reach the team directly.</p>
+      <div class="info-line"><strong>Phone / WhatsApp</strong><span id="displayPhone">Add business phone number</span></div>
+      <div class="info-line"><strong>Opening hours</strong><span>Mon–Sat · 9:00 AM–7:00 PM</span></div>
+      <div class="info-line"><strong>Social media</strong><span>Add your Instagram / Facebook profile links</span></div>
+      <a class="btn" id="contactWhatsApp" href="#booking" style="margin-top:18px">MESSAGE US ON WHATSAPP ↗</a>
+    </div>
+  </div>
+</div></section>
+</main>
+<footer><div class="container footer-inner"><div>© <span id="year"></span> Clean Fix Joint · Barbering & Beauty</div><div class="footer-links"><a href="#services">Services</a><a href="#booking">Book</a><a href="#contact">Contact</a><button class="admin-link" id="adminOpen">Admin dashboard</button></div></div></footer>
+<a class="whatsapp-float" id="floatWhatsApp" href="#booking" aria-label="Contact Clean Fix Joint on WhatsApp">✆ WHATSAPP US</a>
+
+<div class="modal" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+ <div class="modal-box"><div class="modal-head"><h2 id="adminTitle">Booking dashboard</h2><button class="close" id="adminClose">CLOSE ✕</button></div>
+  <p style="color:var(--muted);font-size:12px;margin-bottom:15px">Demo dashboard: bookings are stored only in this browser. This is not a secure, shared business system.</p>
+  <div class="admin-stats"><div class="stat"><span>Total requests</span><strong id="statTotal">0</strong></div><div class="stat"><span>Pending</span><strong id="statPending">0</strong></div><div class="stat"><span>Confirmed</span><strong id="statConfirmed">0</strong></div></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px"><button class="btn outline" id="exportBookings">EXPORT CSV</button><button class="btn outline" id="clearBookings">CLEAR LOCAL DEMO DATA</button></div>
+  <div class="admin-table-wrap" id="adminTable"></div>
+ </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/* SETUP: replace the sample business WhatsApp number below with the real number.
+   Use international format without +, spaces or dashes, e.g. 2547XXXXXXXX. */
+const BUSINESS_WHATSAPP = "254700000000";
+const services = [
+ {cat:"Barbering",name:"Classic Cut",price:250,mins:30,desc:"A clean, timeless haircut finished with care."},
+ {cat:"Barbering",name:"Skin Fade",price:350,mins:45,desc:"A sharp, blended fade with a crisp finish."},
+ {cat:"Barbering",name:"Beard Trim & Line-up",price:150,mins:20,desc:"Shape, detail and define your beard."},
+ {cat:"Barbering",name:"Cut + Beard",price:400,mins:60,desc:"The complete fresh-cut and beard package."},
+ {cat:"Barbering",name:"Kids Cut",price:200,mins:25,desc:"A neat, comfortable cut for the young ones."},
+ {cat:"Barbering",name:"Hot Towel Shave",price:300,mins:30,desc:"A classic, relaxing grooming experience."},
+ {cat:"Beauty",name:"Braids & Twists",price:800,mins:120,desc:"Protective styling tailored to your look."},
+ {cat:"Beauty",name:"Wash, Blow-dry & Style",price:300,mins:60,desc:"A fresh wash and beautifully styled finish."},
+ {cat:"Beauty",name:"Gel Manicure",price:350,mins:45,desc:"Neat nails with a polished gel finish."},
+ {cat:"Beauty",name:"Pedicure",price:300,mins:45,desc:"A refreshing foot-care treatment."},
+ {cat:"Beauty",name:"Facial Glow",price:600,mins:60,desc:"A refreshing facial-care session."},
+ {cat:"Beauty",name:"Makeup — Day or Evening",price:800,mins:60,desc:"A look for your everyday or special occasion."},
+ {cat:"Beauty",name:"Lash Extensions",price:900,mins:90,desc:"A defined lash look to suit your style."},
+ {cat:"Beauty",name:"Hair Colour",price:1200,mins:150,desc:"A colour refresh for a new expression."},
+ {cat:"Beauty",name:"Manicure + Pedicure",price:550,mins:90,desc:"A combined hands-and-feet refresh."},
+ {cat:"Beauty",name:"Full Glam Package",price:1000,mins:120,desc:"Hair styling and makeup for your occasion."}
+];
+const times=["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00"];
+const $=id=>document.getElementById(id);
+let activeCategory="Barbering";
+function renderServices(){
+ const shown=activeCategory==="All"?services:services.filter(s=>s.cat===activeCategory);
+ $("serviceGrid").innerHTML=shown.map(s=>`<article class="service-card"><div class="service-top"><h3>${s.name}</h3><span class="price">KES ${s.price.toLocaleString("en-KE")}</span></div><p>${s.desc}</p><div class="service-foot"><span>${s.mins} MIN</span><a class="text-link choose-service" href="#booking" data-name="${s.name}">BOOK SERVICE →</a></div></article>`).join("");
+ document.querySelectorAll(".choose-service").forEach(a=>a.addEventListener("click",()=>selectService(a.dataset.name)));
+}
+function populateBookingServices(){
+ const cat=$("category").value;
+ const list=services.filter(s=>s.cat===cat);
+ $("service").innerHTML=list.map(s=>`<option value="${s.name}">${s.name} — KES ${s.price.toLocaleString("en-KE")}</option>`).join("");
+ updateSummary();
+}
+function selectService(name){
+ const item=services.find(s=>s.name===name);
+ if(!item)return;
+ $("category").value=item.cat;populateBookingServices();$("service").value=name;updateSummary();
+}
+function updateSummary(){
+ const s=services.find(x=>x.name===$("service").value);
+ $("bookingSummary").innerHTML=s?`<span>YOUR SELECTION</span><br><strong>${s.name} · KES ${s.price.toLocaleString("en-KE")}</strong><br>${s.mins} minutes · ${s.cat}`:"Choose a service to see your estimated price.";
+}
+function getBookings(){try{return JSON.parse(localStorage.getItem("cfj_bookings")||"[]")}catch(e){return []}}
+function saveBookings(data){localStorage.setItem("cfj_bookings",JSON.stringify(data))}
+function toast(message){$("toast").textContent=message;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2600)}
+function validBusinessNumber(){return /^254\d{9}$/.test(BUSINESS_WHATSAPP)&&BUSINESS_WHATSAPP!=="254700000000"}
+function whatsappUrl(message){return `https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(message)}`}
+$("bookingForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const name=$("customerName").value.trim(),phone=$("customerPhone").value.trim(),date=$("date").value,time=$("time").value,service=$("service").value;
+ if(!name||!phone||!date||!time||!service){$("formMessage").textContent="Please complete all required fields.";return}
+ if(!/^[+()\d\s-]{8,20}$/.test(phone)){$("formMessage").textContent="Please enter a valid phone number.";return}
+ const chosen=services.find(s=>s.name===service);
+ const booking={id:Date.now(),name,phone,category:$("category").value,service,price:chosen.price,staff:$("staff").value,date,time,payment:$("payment").value,notes:$("notes").value.trim(),status:"Pending"};
+ const all=getBookings();all.push(booking);saveBookings(all);
+ const msg=`Hello Clean Fix Joint! I'd like to request an appointment:\nName: ${name}\nPhone: ${phone}\nService: ${service} (${booking.category})\nPrice estimate: KES ${chosen.price}\nPreferred staff: ${booking.staff}\nDate: ${date}\nTime: ${time}\nPayment preference: ${booking.payment}\nNotes: ${booking.notes||"None"}\nPlease confirm availability.`;
+ $("formMessage").textContent="Request saved in this browser. Opening WhatsApp…";
+ if(validBusinessNumber())window.open(whatsappUrl(msg),"_blank","noopener");
+ else {$("formMessage").textContent="Demo request saved locally. Set the real WhatsApp number in the website code to enable sending.";toast("Demo booking saved on this device");}
+});
+$("category").addEventListener("change",populateBookingServices);
+$("service").addEventListener("change",updateSummary);
+$("serviceTabs").addEventListener("click",e=>{
+ const b=e.target.closest("[data-cat]");if(!b)return;
+ activeCategory=b.dataset.cat;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));renderServices();
+});
+document.querySelectorAll(".offer-book").forEach(a=>a.addEventListener("click",()=>selectService(a.dataset.service)));
+$("date").min=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+times.forEach(t=>{const o=document.createElement("option");o.value=t;o.textContent=t;$("time").appendChild(o)});
+$("year").textContent=new Date().getFullYear();
+$("menuToggle").addEventListener("click",()=>$("navlinks").classList.toggle("open"));
+document.querySelectorAll(".navlinks a").forEach(a=>a.addEventListener("click",()=>$("navlinks").classList.remove("open")));
+$("themeToggle").addEventListener("click",()=>{const light=document.documentElement.dataset.theme!=="light";document.documentElement.dataset.theme=light?"light":"dark";localStorage.setItem("cfj_theme",light?"light":"dark")});
+if(localStorage.getItem("cfj_theme")==="light")document.documentElement.dataset.theme="light";
+function setupWhatsApp(){
+ if(validBusinessNumber()){
+  const link=whatsappUrl("Hello Clean Fix Joint, I would like to make an enquiry.");
+  $("contactWhatsApp").href=link;$("floatWhatsApp").href=link;
+  $("displayPhone").textContent="WhatsApp contact available";
+ }else{
+  $("contactWhatsApp").addEventListener("click",e=>{e.preventDefault();$("booking").scrollIntoView({behavior:"smooth"});toast("Add your real WhatsApp number in the website settings first")});
+  $("floatWhatsApp").addEventListener("click",e=>{e.preventDefault();$("booking").scrollIntoView({behavior:"smooth"});toast("Add your real WhatsApp number in the website settings first")});
+ }
+}
+function renderAdmin(){
+ const data=getBookings().sort((a,b)=>b.id-a.id);
+ $("statTotal").textContent=data.length;
+ $("statPending").textContent=data.filter(b=>b.status==="Pending").length;
+ $("statConfirmed").textContent=data.filter(b=>b.status==="Confirmed").length;
+ if(!data.length){$("adminTable").innerHTML='<div class="empty">No local demo booking requests yet.</div>';return}
+ $("adminTable").innerHTML=`<table><thead><tr><th>Customer</th><th>Service</th><th>Date / time</th><th>Price</th><th>Status</th></tr></thead><tbody>${data.map(b=>`<tr><td>${escapeHtml(b.name)}<br><small>${escapeHtml(b.phone)}</small></td><td>${escapeHtml(b.service)}<br><small>${escapeHtml(b.staff)}</small></td><td>${escapeHtml(b.date)} · ${escapeHtml(b.time)}</td><td>KES ${Number(b.price).toLocaleString("en-KE")}</td><td><select class="status-select" data-id="${b.id}">${["Pending","Confirmed","Completed","Cancelled"].map(s=>`<option ${b.status===s?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table>`;
+ document.querySelectorAll(".status-select").forEach(sel=>sel.addEventListener("change",()=>{const arr=getBookings();const item=arr.find(b=>String(b.id)===sel.dataset.id);if(item){item.status=sel.value;saveBookings(arr);renderAdmin()}}));
+}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("adminOpen").addEventListener("click",()=>{$("adminModal").classList.add("open");renderAdmin()});
+$("adminClose").addEventListener("click",()=>$("adminModal").classList.remove("open"));
+$("adminModal").addEventListener("click",e=>{if(e.target===$("adminModal"))$("adminModal").classList.remove("open")});
+$("clearBookings").addEventListener("click",()=>{if(confirm("Delete all booking requests saved in this browser?")){saveBookings([]);renderAdmin();toast("Local demo data cleared")}});
+$("exportBookings").addEventListener("click",()=>{
+ const data=getBookings();if(!data.length){toast("No bookings to export");return}
+ const cols=["name","phone","category","service","price","staff","date","time","payment","notes","status"];
+ const csv=[cols.join(","),...data.map(b=>cols.map(k=>`"${String(b[k]??"").replace(/"/g,'""')}"`).join(","))].join("\n");
+ const url=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));const a=document.createElement("a");a.href=url;a.download="clean-fix-joint-bookings.csv";a.click();URL.revokeObjectURL(url);
+});
+renderServices();populateBookingServices();setupWhatsApp();
+</script>
+</body>
+</html>
