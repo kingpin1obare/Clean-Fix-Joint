@@ -365,7 +365,7 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
    <div class="field full"><label for="accountName">Full name</label><input id="accountName" maxlength="80" required autocomplete="name"></div>
    <div class="field full"><label for="accountRegisterEmail">Email address</label><input id="accountRegisterEmail" type="email" required autocomplete="email"></div>
    <div class="field full"><label for="accountRegisterPassword">Create password</label><input id="accountRegisterPassword" type="password" minlength="8" required autocomplete="new-password"><small>Use at least 8 characters.</small></div>
-   <div class="field full"><label for="accountRequestedRole">Account type</label><select id="accountRequestedRole"><option value="customer">Customer</option><option value="owner">Barbershop owner (approval required)</option></select></div>
+   <div class="field full"><label for="accountRequestedRole">Account type</label><select id="accountRequestedRole"><option value="customer">Customer</option><option value="owner">Barbershop owner</option></select></div>
    <div class="field full"><button class="btn" type="submit">CREATE ACCOUNT</button></div>
   </form>
   <p class="form-message" id="registerMessage" aria-live="polite"></p>
@@ -418,9 +418,9 @@ async function refreshAccount(){
  }else if(profile.role==="admin"){
   $("accountRoleDescription").textContent="Administrator account. You can manage customer services from the Service Management dashboard.";
  }else if(profile.role==="owner_pending"){
-  $("accountRoleDescription").textContent="Barbershop owner request received. Your account is waiting for administrator approval.";
+  $("accountRoleDescription").textContent="Barbershop owner request received. ";
  }else if(profile.role==="owner"){
-  $("accountRoleDescription").textContent="Your approved Barbershop Owner account can manage customer services.";
+  $("accountRoleDescription").textContent="Barbershop Owner account. You can manage customer services from the Service Management dashboard.";
  }else{
   $("accountRoleDescription").textContent="Customer account. You can book appointments with Clean Fix Joint.";
  }
@@ -460,9 +460,9 @@ $("accountRegisterForm").addEventListener("submit",async e=>{
   $("registerModal").classList.remove("open");
   $("loginModal").classList.add("open");
   await refreshAccount();
-  $("loginMessage").textContent=requestedRole==="owner"?"Account created. Your Owner request is waiting for Admin approval.":"Account created successfully.";
+  $("loginMessage").textContent=requestedRole==="owner"?"Barbershop Owner account created successfully.":"Account created successfully.";
  }else{
-  $("registerMessage").textContent="Registration received. Check your email for a confirmation link, then log in. Owner accounts require Admin approval.";
+  $("registerMessage").textContent="Registration received. Check your email for a confirmation link, then log in.";
  }
 });
 $("accountSignOut").addEventListener("click",async()=>{
