@@ -129,7 +129,7 @@ footer{border-top:1px solid var(--line);padding:35px 0;color:var(--muted);font-s
     <nav class="navlinks" id="navlinks" aria-label="Main navigation">
       <a href="#services">Services</a><a href="#gallery">Our work</a><a href="#offers">Offers</a><a href="#team">Our team</a><a href="#reviews">Reviews</a><a href="#contact">Find us</a>
     </nav>
-    <div class="nav-actions"><button class="icon-btn" id="themeToggle" aria-label="Toggle light and dark theme">☼</button><a class="btn" href="#booking">BOOK NOW</a><button class="icon-btn menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button></div>
+    <div class="nav-actions"><button class="btn outline" id="accountOpen" type="button">LOG IN / REGISTER</button><button class="icon-btn" id="themeToggle" aria-label="Toggle light and dark theme">☼</button><a class="btn" href="#booking">BOOK NOW</a><button class="icon-btn menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button></div>
   </div>
 </header>
 <main>
@@ -238,11 +238,41 @@ footer{border-top:1px solid var(--line);padding:35px 0;color:var(--muted);font-s
   <div class="admin-table-wrap" id="adminTable"></div>
  </div>
 </div>
+<div class="modal" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+ <div class="modal-box" style="max-width:520px">
+  <div class="modal-head"><h2 id="accountTitle">Your account</h2><button class="close" id="accountClose" type="button">CLOSE ✕</button></div>
+  <div id="accountGuest">
+   <div class="services-tabs"><button class="tab active" id="showLogin" type="button">LOG IN</button><button class="tab" id="showRegister" type="button">REGISTER</button></div>
+   <form id="accountLoginForm" class="form-grid">
+    <div class="field full"><label for="accountLoginEmail">Email address</label><input id="accountLoginEmail" type="email" autocomplete="username" required></div>
+    <div class="field full"><label for="accountLoginPassword">Password</label><input id="accountLoginPassword" type="password" autocomplete="current-password" required></div>
+    <div class="field full"><button class="btn" type="submit">LOG IN</button></div>
+   </form>
+   <form id="accountRegisterForm" class="form-grid" hidden>
+    <div class="field full"><label for="accountName">Full name</label><input id="accountName" maxlength="80" required autocomplete="name"></div>
+    <div class="field full"><label for="accountRegisterEmail">Email address</label><input id="accountRegisterEmail" type="email" required autocomplete="email"></div>
+    <div class="field full"><label for="accountRegisterPassword">Create password</label><input id="accountRegisterPassword" type="password" minlength="8" required autocomplete="new-password"><small>Use at least 8 characters.</small></div>
+    <div class="field full"><label for="accountRequestedRole">Account type</label><select id="accountRequestedRole"><option value="customer">Customer</option><option value="owner">Barbershop owner (approval required)</option></select></div>
+    <div class="field full"><button class="btn" type="submit">CREATE ACCOUNT</button></div>
+   </form>
+   <p class="form-message" id="accountMessage" aria-live="polite"></p>
+   <p style="color:var(--muted);font-size:11px;margin-top:10px">Admin accounts are created privately. You cannot register yourself as an Admin.</p>
+  </div>
+  <div id="accountSignedIn" hidden>
+   <p id="accountWelcome" style="font-weight:700"></p>
+   <p id="accountRoleDescription" style="color:var(--muted);font-size:13px;margin:12px 0 20px"></p>
+   <button class="btn outline" id="accountSignOut" type="button">SIGN OUT</button>
+  </div>
+ </div>
+</div>
 <div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-/* SETUP: replace the sample business WhatsApp number below with the real number.
-   Use international format without +, spaces or dashes, e.g. 2547XXXXXXXX. */
-const BUSINESS_WHATSAPP = "254791179250";
+/* Public browser configuration. The publishable key is safe to use with Supabase RLS enabled. */
+const SUPABASE_URL = "https://jbwpjoejrvoojcdsefqe.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zW7Yw3-jx4ghQ65j7dYU2g_gLeSHT6n";
+const ADMIN_EMAIL = "obarekingpin@gmail.com";
+const BUSINESS_WHATSAPP = "254718027900";
 const services = [
  {cat:"Barbering",name:"Classic Cut",price:250,mins:30,desc:"A clean, timeless haircut finished with care."},
  {cat:"Barbering",name:"Skin Fade",price:350,mins:45,desc:"A sharp, blended fade with a crisp finish."},
@@ -263,6 +293,69 @@ const services = [
 ];
 const times=["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00"];
 const $=id=>document.getElementById(id);
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let accountView="login";
+function setAccountView(view){
+ accountView=view;
+ $("accountLoginForm").hidden=view!=="login";
+ $("accountRegisterForm").hidden=view!=="register";
+ $("showLogin").classList.toggle("active",view==="login");
+ $("showRegister").classList.toggle("active",view==="register");
+ $("accountMessage").textContent="";
+}
+async function refreshAccount(){
+ const {data:{session}}=await supabaseClient.auth.getSession();
+ $("accountGuest").hidden=!!session;
+ $("accountSignedIn").hidden=!session;
+ if(!session)return;
+ $("accountWelcome").textContent="Signed in as "+(session.user.user_metadata?.full_name||session.user.email);
+ const {data:profile,error}=await supabaseClient.from("profiles").select("role,approval_status").eq("id",session.user.id).maybeSingle();
+ if(error||!profile){
+  $("accountRoleDescription").textContent="Your account is signed in, but its profile is not ready. Please contact the administrator.";
+ }else if(profile.role==="admin"){
+  $("accountRoleDescription").textContent="Administrator account. Admin permissions are managed securely by the website database.";
+ }else if(profile.role==="owner_pending"){
+  $("accountRoleDescription").textContent="Barbershop owner request received. Your account is waiting for administrator approval.";
+ }else if(profile.role==="owner"){
+  $("accountRoleDescription").textContent="Your Barbershop Owner account is approved.";
+ }else{
+  $("accountRoleDescription").textContent="Customer account. You can book appointments with Clean Fix Joint.";
+ }
+}
+$("accountOpen").addEventListener("click",async()=>{$("accountModal").classList.add("open");await refreshAccount()});
+$("accountClose").addEventListener("click",()=>$("accountModal").classList.remove("open"));
+$("accountModal").addEventListener("click",e=>{if(e.target===$("accountModal"))$("accountModal").classList.remove("open")});
+$("showLogin").addEventListener("click",()=>setAccountView("login"));
+$("showRegister").addEventListener("click",()=>setAccountView("register"));
+$("accountLoginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const button=e.submitter;button.disabled=true;$("accountMessage").textContent="Signing in…";
+ const {error}=await supabaseClient.auth.signInWithPassword({email:$("accountLoginEmail").value.trim(),password:$("accountLoginPassword").value});
+ button.disabled=false;
+ if(error){$("accountMessage").textContent="Login failed. Check your email and password.";return}
+ $("accountMessage").textContent="Login successful.";
+ await refreshAccount();
+});
+$("accountRegisterForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const button=e.submitter;button.disabled=true;$("accountMessage").textContent="Creating your account…";
+ const requestedRole=$("accountRequestedRole").value;
+ const {data,error}=await supabaseClient.auth.signUp({
+  email:$("accountRegisterEmail").value.trim(),
+  password:$("accountRegisterPassword").value,
+  options:{data:{full_name:$("accountName").value.trim(),requested_role:requestedRole}}
+ });
+ button.disabled=false;
+ if(error){$("accountMessage").textContent=error.message;return}
+ if(data.session){await refreshAccount()}
+ $("accountMessage").textContent=data.session
+  ?(requestedRole==="owner"?"Account created. Your Owner request is waiting for Admin approval.":"Account created successfully.")
+  :"Registration received. Check your email for a confirmation link, then log in. Owner accounts require Admin approval.";
+});
+$("accountSignOut").addEventListener("click",async()=>{
+ await supabaseClient.auth.signOut();await refreshAccount();setAccountView("login");$("accountMessage").textContent="You have signed out.";
+});
+supabaseClient.auth.onAuthStateChange(()=>{if($("accountModal").classList.contains("open"))refreshAccount()});
 let activeCategory="Barbering";
 function renderServices(){
  const shown=activeCategory==="All"?services:services.filter(s=>s.cat===activeCategory);
