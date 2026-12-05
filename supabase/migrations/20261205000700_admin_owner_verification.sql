@@ -1,5 +1,5 @@
 -- Require Admin verification for all NEW barbershop owner registrations.
--- Existing approved owners remain approved.
+-- Existing owner accounts are placed in the verification queue.
 
 create or replace function public.handle_new_user()
 returns trigger
@@ -41,8 +41,7 @@ $$;
 -- Put previously auto-approved owner accounts back into the verification queue.
 update public.profiles
 set role = 'owner_pending',
-    approval_status = 'pending',
-    updated_at = now()
+    approval_status = 'pending'
 where role = 'owner';
 
 -- Admin-only list of owner applications awaiting verification.
@@ -93,8 +92,7 @@ begin
 
   update public.profiles
   set role = case when decision = 'approve' then 'owner' else 'owner_pending' end,
-      approval_status = case when decision = 'approve' then 'approved' else 'rejected' end,
-      updated_at = now()
+      approval_status = case when decision = 'approve' then 'approved' else 'rejected' end
   where id = target_user_id
     and role = 'owner_pending'
     and approval_status = 'pending';
