@@ -212,7 +212,7 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
 .review cite strong{color:var(--text);font-weight:700}
 .review-date{display:block;color:var(--muted);font-size:10px;margin-top:5px}
 
-.customer-history{margin:0 auto 32px;max-width:900px;padding:24px;border:1px solid var(--line);border-radius:13px;background:var(--bg)}.history-list{display:grid;gap:12px}.history-item{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:15px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}.history-item p{font-size:12px;color:var(--muted)}.history-status{font-size:10px;color:var(--gold);font-weight:800;text-transform:uppercase}@media(max-width:580px){.history-item{align-items:flex-start;flex-direction:column}}</style>
+.my-bookings-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.my-booking-card{padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--surface);display:grid;gap:10px}.my-booking-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.my-booking-card h3{font-size:20px}.my-booking-meta{color:var(--muted);font-size:12px}.booking-status{display:inline-block;padding:5px 10px;border-radius:20px;background:var(--surface2);color:var(--gold);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}.booking-status.confirmed,.booking-status.completed{color:var(--green)}.booking-status.cancelled{color:var(--rust)}.booking-request{justify-self:start;margin-top:3px;font-size:11px}@media(max-width:650px){.my-bookings-list{grid-template-columns:1fr}}.customer-history{margin:0 auto 32px;max-width:900px;padding:24px;border:1px solid var(--line);border-radius:13px;background:var(--bg)}.history-list{display:grid;gap:12px}.history-item{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:15px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}.history-item p{font-size:12px;color:var(--muted)}.history-status{font-size:10px;color:var(--gold);font-weight:800;text-transform:uppercase}@media(max-width:580px){.history-item{align-items:flex-start;flex-direction:column}}</style>
 </head>
 <body>
 <div class="topbar">LOOK GOOD. FEEL GOOD. WALK OUT CONFIDENT. &nbsp; · &nbsp; THARAKA</div>
@@ -220,7 +220,7 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
   <div class="container nav">
     <a class="brand-wrap" href="#home" aria-label="Clean Fix Joint home"><span class="brand-mark">CF</span><span class="brand">Clean Fix Joint<small>BARBERSHOP & BEAUTY SALON</small></span></a>
     <nav class="navlinks" id="navlinks" aria-label="Main navigation">
-      <button class="admin-link admin-nav-link" id="adminOpen" type="button">ADMIN DASHBOARD</button><a href="#services">Services</a><a href="#gallery">Our work</a><a href="#offers">Offers</a><a href="#team">Our team</a><a href="#reviews" id="reviewsNavLink" hidden>Reviews</a><a href="#contact">Find us</a>
+      <button class="admin-link admin-nav-link" id="adminOpen" type="button">ADMIN DASHBOARD</button><a href="#services">Services</a><a href="#gallery">Our work</a><a href="#offers">Offers</a><a href="#team">Our team</a><a href="#reviews" id="reviewsNavLink" hidden>Reviews</a><a href="#myBookings" id="myBookingsNavLink" hidden>My Bookings</a><a href="#contact">Find us</a>
     </nav>
     <div class="nav-actions"><button class="btn outline" id="loginOpen" type="button">LOG IN</button><button class="btn" id="registerOpen" type="button">REGISTER</button><button class="btn outline" id="profileOpen" type="button" hidden>PROFILE</button><button class="icon-btn" id="themeToggle" aria-label="Toggle light and dark theme">☼</button><button class="icon-btn menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button></div>
   </div>
@@ -289,6 +289,12 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
     <p id="reviewLoginPrompt" style="color:var(--muted);font-size:12px;margin-top:8px">Please <button class="admin-link" id="reviewLoginOpen" type="button">log in</button> with your Customer account to submit a review.</p>
   </div>
   <div class="reviews-grid" id="reviewsList" aria-live="polite"><div class="empty">Loading customer reviews…</div></div>
+</div></section>
+
+<section class="section" id="myBookings" hidden><div class="container">
+  <div class="section-head"><div><div class="kicker">YOUR APPOINTMENTS</div><h2>My bookings</h2></div><p>Track your appointment requests and see the latest status from Clean Fix Joint. For changes, contact the shop directly using the request button.</p></div>
+  <div id="myBookingsList" class="my-bookings-list"><div class="empty">Log in with your Customer account to view your bookings.</div></div>
+  <p id="myBookingsMessage" class="form-message" aria-live="polite"></p>
 </div></section>
 
 <section class="section" id="booking"><div class="container booking-layout">
@@ -423,6 +429,7 @@ async function refreshAccount(){
  $("loginOpen").hidden=!!session;
  $("registerOpen").hidden=!!session;
  $("profileOpen").hidden=!session;
+ $("myBookingsNavLink").hidden=true;$("myBookings").hidden=true;
  if(!session)return;
  $("accountWelcome").textContent="Signed in as "+(session.user.user_metadata?.full_name||session.user.email);
  const {data:profile,error}=await supabaseClient.from("profiles").select("role,approval_status").eq("id",session.user.id).maybeSingle();
@@ -436,6 +443,8 @@ async function refreshAccount(){
   $("accountRoleDescription").textContent="Barbershop Owner account. You can manage customer services from the Service Management dashboard.";
  }else{
   $("accountRoleDescription").textContent="Customer account. You can book appointments with Clean Fix Joint.";
+  $("myBookingsNavLink").hidden=false;$("myBookings").hidden=false;
+  await loadCustomerBookings(session);
  }
 }
 function openLogin(){ $("registerModal").classList.remove("open"); $("loginModal").classList.add("open"); refreshAccount(); }
@@ -481,7 +490,7 @@ $("accountRegisterForm").addEventListener("submit",async e=>{
 $("accountSignOut").addEventListener("click",async()=>{
  await supabaseClient.auth.signOut();await refreshAccount();$("loginMessage").textContent="You have signed out.";
 });
-supabaseClient.auth.onAuthStateChange(()=>{refreshAccount();updateReviewAccess();populateReviewServices();loadCustomerHistory()});
+supabaseClient.auth.onAuthStateChange(()=>{refreshAccount();updateReviewAccess();populateReviewServices();loadCustomerHistory();loadCustomerBookings()});
 let activeCategory="Barbering",shopServicesPublic=[],shopStaffPublic=[];
 function renderTeamMembers(category){
  const box=$("teamMembersList");
@@ -647,6 +656,24 @@ async function populateReviewServices(){
  select.innerHTML='<option value="">Choose a completed service</option>'+eligible.map(x=>'<option value="'+x.id+'">'+escapeHtml(x.service)+' — '+escapeHtml(x.appointment_date)+'</option>').join("");
  if(!eligible.length)select.innerHTML='<option value="">All completed services have been reviewed</option>';
 }
+async function loadCustomerBookings(sessionOverride){
+ const panel=$("myBookings"),list=$("myBookingsList"),message=$("myBookingsMessage");
+ const {data:{session}}=sessionOverride?{data:{session:sessionOverride}}:await supabaseClient.auth.getSession();
+ if(!session){panel.hidden=true;$("myBookingsNavLink").hidden=true;list.innerHTML='<div class="empty">Log in with your Customer account to view your bookings.</div>';return}
+ const {data:profile,error:profileError}=await supabaseClient.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
+ if(profileError||!profile||profile.role!=="customer"){panel.hidden=true;$("myBookingsNavLink").hidden=true;return}
+ panel.hidden=false;$("myBookingsNavLink").hidden=false;message.textContent="Loading your bookings…";
+ const {data,error}=await supabaseClient.from("customer_services").select("id,service,category,price,staff,appointment_date,appointment_time,status").eq("user_id",session.user.id).order("appointment_date",{ascending:true});
+ if(error){list.innerHTML='<div class="empty">Your bookings could not be loaded. Please refresh and try again.</div>';message.textContent="";return}
+ if(!data||!data.length){list.innerHTML='<div class="empty">You have no bookings yet. Choose a service and book your first appointment.</div>';message.textContent="";return}
+ list.innerHTML=data.map(x=>{
+  const status=String(x.status||"pending").toLowerCase(),statusLabel=status.charAt(0).toUpperCase()+status.slice(1);
+  const details="Hello Clean Fix Joint, I would like to request a change to my booking.\nBooking reference: "+x.id+"\nService: "+x.service+"\nDate: "+x.appointment_date+"\nTime: "+(x.appointment_time||"Not specified")+"\nCurrent status: "+statusLabel+"\nPlease help me with cancellation or rescheduling.";
+  const action=status==="completed"||status==="cancelled"?"":'<a class="btn outline booking-request" href="'+whatsappUrl(details)+'" target="_blank" rel="noopener">REQUEST CANCELLATION / RESCHEDULE</a>';
+  return '<article class="my-booking-card"><div class="my-booking-top"><h3>'+escapeHtml(x.service)+'</h3><span class="booking-status '+escapeHtml(status)+'">'+escapeHtml(statusLabel)+'</span></div><div class="my-booking-meta">'+escapeHtml(x.category||"Service")+' · '+escapeHtml(x.staff||"First available")+'</div><div><strong>'+escapeHtml(x.appointment_date)+'</strong> · '+escapeHtml(x.appointment_time||"Time not set")+'</div><div class="my-booking-meta">Price: KES '+Number(x.price||0).toLocaleString("en-KE")+'</div><div class="my-booking-meta">Booking reference: '+escapeHtml(x.id)+'</div>'+action+'</article>';
+ }).join("");
+ message.textContent="Showing "+data.length+" booking"+(data.length===1?"":"s")+". Status updates appear here when the shop updates your appointment.";
+}
 async function loadCustomerHistory(){
  const panel=$("customerHistory"),list=$("historyList");
  const {data:{session}}=await supabaseClient.auth.getSession();
@@ -707,7 +734,7 @@ $("refreshServices").addEventListener("click",renderAdmin);
 $("adminClose").addEventListener("click",()=>$("adminModal").classList.remove("open"));
 $("adminModal").addEventListener("click",e=>{if(e.target===$("adminModal"))$("adminModal").classList.remove("open")});
 
-loadPublicShopData();setupWhatsApp();populateReviewServices();loadCustomerHistory();loadReviews();updateReviewAccess();
+loadPublicShopData();setupWhatsApp();populateReviewServices();loadCustomerHistory();loadCustomerBookings();loadReviews();updateReviewAccess();
 </script>
 </body>
 </html>
