@@ -184,7 +184,7 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
 .review-composer .form-grid{gap:14px}
 .review-composer .btn{width:100%}
 #reviewLoginPrompt[hidden]{display:none}
-#loginOpen[hidden],#registerOpen[hidden],#profileOpen[hidden]{display:none!important}
+#loginOpen[hidden],#registerOpen[hidden],#profileOpen[hidden],#adminOpen[hidden]{display:none!important}
 #reviewsList .empty{grid-column:1/-1}
 .review cite strong{color:var(--text);font-weight:700}
 .review-date{display:block;color:var(--muted);font-size:10px;margin-top:5px}
@@ -309,10 +309,11 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
 <a class="whatsapp-float" id="floatWhatsApp" href="#booking" aria-label="Contact Clean Fix Joint on WhatsApp">✆ WHATSAPP US</a>
 
 <div class="modal" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
- <div class="modal-box"><div class="modal-head"><h2 id="adminTitle">Booking dashboard</h2><button class="close" id="adminClose">×</button></div>
-  <p style="color:var(--muted);font-size:12px;margin-bottom:15px">Demo dashboard: bookings are stored only in this browser. This is not a secure, shared business system.</p>
-  <div class="admin-stats"><div class="stat"><span>Total requests</span><strong id="statTotal">0</strong></div><div class="stat"><span>Pending</span><strong id="statPending">0</strong></div><div class="stat"><span>Confirmed</span><strong id="statConfirmed">0</strong></div></div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px"><button class="btn outline" id="exportBookings">EXPORT CSV</button><button class="btn outline" id="clearBookings">CLEAR LOCAL DEMO DATA</button></div>
+ <div class="modal-box"><div class="modal-head"><h2 id="adminTitle">Service management</h2><button class="close" id="adminClose" type="button">×</button></div>
+  <p style="color:var(--muted);font-size:12px;margin-bottom:15px">Manage customer bookings saved in the website. Change a service to Completed after it has been provided, and the customer will be able to review it.</p>
+  <div class="admin-stats"><div class="stat"><span>Total services</span><strong id="statTotal">0</strong></div><div class="stat"><span>Pending</span><strong id="statPending">0</strong></div><div class="stat"><span>Completed</span><strong id="statConfirmed">0</strong></div></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px"><button class="btn outline" id="refreshServices" type="button">REFRESH BOOKINGS</button></div>
+  <p class="form-message" id="adminMessage" aria-live="polite"></p>
   <div class="admin-table-wrap" id="adminTable"></div>
  </div>
 </div>
@@ -389,14 +390,15 @@ async function refreshAccount(){
  if(!session)return;
  $("accountWelcome").textContent="Signed in as "+(session.user.user_metadata?.full_name||session.user.email);
  const {data:profile,error}=await supabaseClient.from("profiles").select("role,approval_status").eq("id",session.user.id).maybeSingle();
+ $("adminOpen").hidden=!!(error||!profile||!["admin","owner"].includes(profile.role));
  if(error||!profile){
   $("accountRoleDescription").textContent="Your account is signed in, but its profile is not ready. Please contact the administrator.";
  }else if(profile.role==="admin"){
-  $("accountRoleDescription").textContent="Administrator account. Admin permissions are managed securely by the website database.";
+  $("accountRoleDescription").textContent="Administrator account. You can manage customer services from the Service Management dashboard.";
  }else if(profile.role==="owner_pending"){
   $("accountRoleDescription").textContent="Barbershop owner request received. Your account is waiting for administrator approval.";
  }else if(profile.role==="owner"){
-  $("accountRoleDescription").textContent="Your Barbershop Owner account is approved.";
+  $("accountRoleDescription").textContent="Your approved Barbershop Owner account can manage customer services.";
  }else{
   $("accountRoleDescription").textContent="Customer account. You can book appointments with Clean Fix Joint.";
  }
@@ -512,14 +514,34 @@ function setupWhatsApp(){
   $("floatWhatsApp").addEventListener("click",e=>{e.preventDefault();$("booking").scrollIntoView({behavior:"smooth"});toast("Add your real WhatsApp number in the website settings first")});
  }
 }
-function renderAdmin(){
- const data=getBookings().sort((a,b)=>b.id-a.id);
- $("statTotal").textContent=data.length;
- $("statPending").textContent=data.filter(b=>b.status==="Pending").length;
- $("statConfirmed").textContent=data.filter(b=>b.status==="Confirmed").length;
- if(!data.length){$("adminTable").innerHTML='<div class="empty">No local demo booking requests yet.</div>';return}
- $("adminTable").innerHTML=`<table><thead><tr><th>Customer</th><th>Service</th><th>Date / time</th><th>Price</th><th>Status</th></tr></thead><tbody>${data.map(b=>`<tr><td>${escapeHtml(b.name)}<br><small>${escapeHtml(b.phone)}</small></td><td>${escapeHtml(b.service)}<br><small>${escapeHtml(b.staff)}</small></td><td>${escapeHtml(b.date)} · ${escapeHtml(b.time)}</td><td>KES ${Number(b.price).toLocaleString("en-KE")}</td><td><select class="status-select" data-id="${b.id}">${["Pending","Confirmed","Completed","Cancelled"].map(s=>`<option ${b.status===s?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table>`;
- document.querySelectorAll(".status-select").forEach(sel=>sel.addEventListener("change",()=>{const arr=getBookings();const item=arr.find(b=>String(b.id)===sel.dataset.id);if(item){item.status=sel.value;saveBookings(arr);renderAdmin()}}));
+async function renderAdmin(){
+ const table=$("adminTable"),message=$("adminMessage");
+ message.textContent="Loading customer services…";
+ table.innerHTML="";
+ const {data:{session}}=await supabaseClient.auth.getSession();
+ if(!session){message.textContent="Please log in with an approved Admin or Owner account.";return}
+ const {data:profile,error:profileError}=await supabaseClient.from("profiles").select("role,approval_status").eq("id",session.user.id).maybeSingle();
+ if(profileError||!profile||!["admin","owner"].includes(profile.role)||(profile.role==="owner"&&profile.approval_status!=="approved")){
+  message.textContent="You do not have permission to manage customer services.";return;
+ }
+ const {data,error}=await supabaseClient.from("customer_services").select("id,customer_name,phone,service,category,price,staff,appointment_date,appointment_time,status").order("created_at",{ascending:false});
+ if(error){message.textContent="Could not load bookings: "+error.message;return}
+ const rows=data||[];
+ $("statTotal").textContent=rows.length;
+ $("statPending").textContent=rows.filter(x=>x.status==="pending").length;
+ $("statConfirmed").textContent=rows.filter(x=>x.status==="completed").length;
+ if(!rows.length){message.textContent="No customer bookings have been received yet.";table.innerHTML='<div class="empty">New customer bookings will appear here.</div>';return}
+ message.textContent="Select a status for a booking. Choose Completed only after the service has been provided.";
+ table.innerHTML='<table><thead><tr><th>Customer</th><th>Service</th><th>Appointment</th><th>Price</th><th>Status</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+escapeHtml(x.customer_name)+'<br><small>'+escapeHtml(x.phone)+'</small></td><td>'+escapeHtml(x.service)+'<br><small>'+escapeHtml(x.category)+' · '+escapeHtml(x.staff||"First available")+'</small></td><td>'+escapeHtml(x.appointment_date)+' · '+escapeHtml(x.appointment_time||"Time not set")+'</td><td>KES '+Number(x.price).toLocaleString("en-KE")+'</td><td><select class="status-select" data-id="'+escapeHtml(x.id)+'">'+["pending","confirmed","completed","cancelled"].map(s=>'<option value="'+s+'" '+(x.status===s?"selected":"")+'>'+s.charAt(0).toUpperCase()+s.slice(1)+'</option>').join("")+'</select></td></tr>').join("")+'</tbody></table>';
+ document.querySelectorAll("#adminTable .status-select").forEach(sel=>sel.addEventListener("change",async()=>{
+  sel.disabled=true;message.textContent="Updating booking status…";
+  const {error:updateError}=await supabaseClient.from("customer_services").update({status:sel.value}).eq("id",sel.dataset.id);
+  if(updateError){message.textContent="Status was not changed: "+updateError.message;sel.disabled=false;return}
+  toast("Booking status updated");
+  await renderAdmin();
+  await loadCustomerHistory();
+  await populateReviewServices();
+ }));
 }
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
@@ -591,15 +613,10 @@ $("reviewForm").addEventListener("submit",async e=>{
 });
 
 $("adminOpen").addEventListener("click",()=>{$("adminModal").classList.add("open");renderAdmin()});
+$("refreshServices").addEventListener("click",renderAdmin);
 $("adminClose").addEventListener("click",()=>$("adminModal").classList.remove("open"));
 $("adminModal").addEventListener("click",e=>{if(e.target===$("adminModal"))$("adminModal").classList.remove("open")});
-$("clearBookings").addEventListener("click",()=>{if(confirm("Delete all booking requests saved in this browser?")){saveBookings([]);renderAdmin();toast("Local demo data cleared")}});
-$("exportBookings").addEventListener("click",()=>{
- const data=getBookings();if(!data.length){toast("No bookings to export");return}
- const cols=["name","phone","category","service","price","staff","date","time","payment","notes","status"];
- const csv=[cols.join(","),...data.map(b=>cols.map(k=>`"${String(b[k]??"").replace(/"/g,'""')}"`).join(","))].join("\n");
- const url=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));const a=document.createElement("a");a.href=url;a.download="clean-fix-joint-bookings.csv";a.click();URL.revokeObjectURL(url);
-});
+
 renderServices();populateBookingServices();setupWhatsApp();populateReviewServices();loadCustomerHistory();loadReviews();updateReviewAccess();
 </script>
 </body>
