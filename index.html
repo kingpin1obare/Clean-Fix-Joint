@@ -197,7 +197,7 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
   <div class="container nav">
     <a class="brand-wrap" href="#home" aria-label="Clean Fix Joint home"><span class="brand-mark">CF</span><span class="brand">Clean Fix Joint<small>BARBERSHOP & BEAUTY SALON</small></span></a>
     <nav class="navlinks" id="navlinks" aria-label="Main navigation">
-      <a href="#services">Services</a><a href="#gallery">Our work</a><a href="#offers">Offers</a><a href="#team">Our team</a><a href="#reviews">Reviews</a><a href="#contact">Find us</a>
+      <a href="#services">Services</a><a href="#gallery">Our work</a><a href="#offers">Offers</a><a href="#team">Our team</a><a href="#reviews" id="reviewsNavLink" hidden>Reviews</a><a href="#contact">Find us</a>
     </nav>
     <div class="nav-actions"><button class="btn outline" id="loginOpen" type="button">LOG IN</button><button class="btn" id="registerOpen" type="button">REGISTER</button><button class="btn outline" id="profileOpen" type="button" hidden>PROFILE</button><button class="icon-btn" id="themeToggle" aria-label="Toggle light and dark theme">☼</button><button class="icon-btn menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button></div>
   </div>
@@ -250,7 +250,7 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
   </div>
 </div></section>
 
-<section class="section alt" id="reviews"><div class="container">
+<section class="section alt" id="reviews" hidden><div class="container">
   <div class="section-head"><div><div class="kicker">KIND WORDS</div><h2>Customer reviews</h2></div><p>Have you visited Clean Fix Joint? Sign in to rate a service and share your experience. Reviews are visible to everyone.</p></div>
   <div class="customer-history" id="customerHistory" hidden><h3 style="font:500 23px Oswald;margin-bottom:14px">MY SERVICE HISTORY</h3><div id="historyList" class="history-list"><div class="empty">Log in to view your completed services.</div></div></div>
   <div class="review-composer">
@@ -547,15 +547,24 @@ function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 
 async function populateReviewServices(){
  const select=$("reviewService");
+ const section=$("reviews");
+ const navLink=$("reviewsNavLink");
  const {data:{session}}=await supabaseClient.auth.getSession();
+ section.hidden=true;
+ navLink.hidden=true;
  if(!session){select.innerHTML='<option value="">Log in to see eligible services</option>';return}
+ const {data:profile,error:profileError}=await supabaseClient.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
+ if(profileError||!profile||profile.role!=="customer"){select.innerHTML='<option value="">Customer account required</option>';return}
  const {data,error}=await supabaseClient.from("customer_services").select("id,service,appointment_date").eq("user_id",session.user.id).eq("status","completed").order("appointment_date",{ascending:false});
  if(error){select.innerHTML='<option value="">Could not load completed services</option>';return}
+ if(!data||!data.length){select.innerHTML='<option value="">No completed services yet</option>';return}
+ section.hidden=false;
+ navLink.hidden=false;
  const {data:reviews}=await supabaseClient.from("service_reviews").select("booking_id").eq("user_id",session.user.id);
  const reviewed=new Set((reviews||[]).map(x=>x.booking_id));
- const eligible=(data||[]).filter(x=>!reviewed.has(x.id));
+ const eligible=data.filter(x=>!reviewed.has(x.id));
  select.innerHTML='<option value="">Choose a completed service</option>'+eligible.map(x=>'<option value="'+x.id+'">'+escapeHtml(x.service)+' — '+escapeHtml(x.appointment_date)+'</option>').join("");
- if(!eligible.length)select.innerHTML='<option value="">No unreviewed completed services yet</option>';
+ if(!eligible.length)select.innerHTML='<option value="">All completed services have been reviewed</option>';
 }
 async function loadCustomerHistory(){
  const panel=$("customerHistory"),list=$("historyList");
