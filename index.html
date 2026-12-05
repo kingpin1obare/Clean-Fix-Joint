@@ -402,8 +402,15 @@ const services = [
 const times=["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00"];
 const $=id=>document.getElementById(id);
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+function setOwnerPageView(isOwner){
+  $("booking").hidden=isOwner;
+  $("contactWhatsApp").hidden=isOwner;
+  $("floatWhatsApp").hidden=isOwner;
+  document.querySelectorAll('a[href="#booking"]').forEach(link=>{link.hidden=isOwner;});
+}
 async function refreshAccount(){
  const {data:{session}}=await supabaseClient.auth.getSession();
+ setOwnerPageView(false);
   $("loginGuest").hidden=!!session;
  $("accountSignedIn").hidden=!session;
  $("loginOpen").hidden=!!session;
@@ -413,6 +420,7 @@ async function refreshAccount(){
  $("accountWelcome").textContent="Signed in as "+(session.user.user_metadata?.full_name||session.user.email);
  const {data:profile,error}=await supabaseClient.from("profiles").select("role,approval_status").eq("id",session.user.id).maybeSingle();
  $("adminOpen").hidden=!!(error||!profile||!["admin","owner"].includes(profile.role));
+ setOwnerPageView(!error&&profile?.role==="owner");
  if(error||!profile){
   $("accountRoleDescription").textContent="Your account is signed in, but its profile is not ready. Please contact the administrator.";
  }else if(profile.role==="admin"){
