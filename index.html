@@ -482,13 +482,13 @@ $("accountSignOut").addEventListener("click",async()=>{
 supabaseClient.auth.onAuthStateChange(()=>{refreshAccount();updateReviewAccess();populateReviewServices();loadCustomerHistory()});
 let activeCategory="Barbering",shopServicesPublic=[],shopStaffPublic=[];
 async function loadPublicShopData(){
- const [s,t]=await Promise.all([supabaseClient.from("shop_services").select("id,owner_id,category,name,description,price,duration_minutes").eq("active",true),supabaseClient.from("shop_staff").select("id,owner_id,full_name,role_title").eq("active",true)]);
+ const [s,t]=await Promise.all([supabaseClient.from("shop_services").select("id,owner_id,category,name,description,price,duration_minutes").eq("active",true),supabaseClient.from("shop_staff").select("id,owner_id,full_name,role_title,phone").eq("active",true)]);
  if(!s.error)shopServicesPublic=s.data||[];if(!t.error)shopStaffPublic=t.data||[];
  renderServices();populateBookingServices();
 }
 function updateStaffOptions(ownerId){
  const sel=$("staff"),people=ownerId?shopStaffPublic.filter(x=>x.owner_id===ownerId):[];
- sel.innerHTML='<option value="">First available</option>'+people.map(x=>'<option value="staff:'+x.id+'">'+escapeHtml(x.full_name)+' — '+escapeHtml(x.role_title||"Staff")+'</option>').join("");
+ sel.innerHTML='<option value="">First available</option>'+people.map(x=>'<option value="staff:'+x.id+'">'+escapeHtml(x.full_name)+' — '+escapeHtml(x.role_title||"Staff")+(x.phone?' · WhatsApp: '+escapeHtml(x.phone):' · WhatsApp number not added')+'</option>').join("");
 }
 function renderServices(){
  const list=[...services.map(s=>({...s,shopId:""})),...shopServicesPublic.map(s=>({cat:s.category,name:s.name,price:Number(s.price),mins:s.duration_minutes,desc:s.description||"",shopId:s.id}))];
@@ -515,22 +515,24 @@ function getBookings(){try{return JSON.parse(localStorage.getItem("cfj_bookings"
 function saveBookings(data){localStorage.setItem("cfj_bookings",JSON.stringify(data))}
 function toast(message){$("toast").textContent=message;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2600)}
 function validBusinessNumber(){return /^254\d{9}$/.test(BUSINESS_WHATSAPP)&&BUSINESS_WHATSAPP!=="254791179250"}
-function whatsappUrl(message){return `https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(message)}`}
+function normalizeWhatsAppNumber(value){let n=String(value||"").replace(/\D/g,"");if(n.startsWith("0"))n="254"+n.slice(1);if(n.startsWith("7")||n.startsWith("1"))n="254"+n;return /^254\d{9}$/.test(n)?n:""}
+ function whatsappUrl(message,recipient=BUSINESS_WHATSAPP){return `https://wa.me/${recipient}?text=${encodeURIComponent(message)}`}
 $("bookingForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const name=$("customerName").value.trim(),phone=$("customerPhone").value.trim(),date=$("date").value,time=$("time").value,serviceValue=$("service").value,isShop=serviceValue.startsWith("shop:"),chosen=isShop?shopServicesPublic.find(s=>s.id===serviceValue.slice(5)):services.find(s=>s.name===serviceValue.slice(5)),service=chosen?.name||"";
  if(!name||!phone||!date||!time||!chosen){$("formMessage").textContent="Please complete all required fields.";return}
  if(!/^[+()\d\s-]{8,20}$/.test(phone)){$("formMessage").textContent="Please enter a valid phone number.";return}
- const category=isShop?chosen.category:chosen.cat,price=Number(chosen.price),staffValue=$("staff").value,staffId=staffValue.startsWith("staff:")?staffValue.slice(6):null,staff=$("staff").selectedOptions[0]?.textContent||"First available";
+ const category=isShop?chosen.category:chosen.cat,price=Number(chosen.price),staffValue=$("staff").value,staffId=staffValue.startsWith("staff:")?staffValue.slice(6):null,chosenStaff=staffId?shopStaffPublic.find(x=>x.id===staffId):null,staff=chosenStaff?chosenStaff.full_name+" — "+(chosenStaff.role_title||"Staff"):"First available",staffWhatsApp=normalizeWhatsAppNumber(chosenStaff?.phone);
  const booking={id:Date.now(),name,phone,category,service,price,staff,date,time,payment:$("payment").value,notes:$("notes").value.trim(),status:"Pending"};
  const all=getBookings();all.push(booking);saveBookings(all);
  const {data:{session}}=await supabaseClient.auth.getSession();
  if(!session){$("formMessage").textContent="Please log in before booking so this service can be saved in your account history.";openLogin();return}
  const {error:storeError}=await supabaseClient.from("customer_services").insert({user_id:session.user.id,owner_id:isShop?chosen.owner_id:null,shop_service_id:isShop?chosen.id:null,staff_id:staffId,customer_name:name,phone,service,category:booking.category,price,staff:booking.staff,appointment_date:date,appointment_time:time,notes:booking.notes,status:"pending"});
  if(storeError){$("formMessage").textContent="Could not save your service request: "+storeError.message;return}
- const msg=`Hello Clean Fix Joint! I'd like to request an appointment:\nName: ${name}\nPhone: ${phone}\nService: ${service} (${booking.category})\nPrice estimate: KES ${chosen.price}\nPreferred staff: ${booking.staff}\nDate: ${date}\nTime: ${time}\nPayment preference: ${booking.payment}\nNotes: ${booking.notes||"None"}\nPlease confirm availability.`;
- $("formMessage").textContent="Request saved to your account. Opening WhatsApp…";
- if(validBusinessNumber())window.open(whatsappUrl(msg),"_blank","noopener");
+ const recipient=staffWhatsApp||BUSINESS_WHATSAPP,staffNumberLine=chosenStaff?(chosenStaff.phone?"Staff WhatsApp: "+chosenStaff.phone:"Staff WhatsApp: Not provided"):"Staff: First available";
+ const msg=`Hello ${chosenStaff?chosenStaff.full_name:"Clean Fix Joint"}! I'd like to request an appointment:\nName: ${name}\nPhone: ${phone}\nService: ${service} (${booking.category})\nPrice estimate: KES ${chosen.price}\nPreferred staff: ${booking.staff}\n${staffNumberLine}\nDate: ${date}\nTime: ${time}\nPayment preference: ${booking.payment}\nNotes: ${booking.notes||"None"}\nPlease confirm availability.`;
+ $("formMessage").textContent="Request saved to your account. Opening WhatsApp"+(staffWhatsApp?" for "+chosenStaff.full_name:" for the shop")+"…";
+ if(staffWhatsApp||validBusinessNumber())window.open(whatsappUrl(msg,recipient),"_blank","noopener");
  else {$("formMessage").textContent="Demo request saved locally. Set the real WhatsApp number in the website code to enable sending.";toast("Demo booking saved on this device");}
  $("bookingForm").reset();
  setTimeout(()=>window.location.reload(),3000);
