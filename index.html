@@ -189,7 +189,7 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
 .review cite strong{color:var(--text);font-weight:700}
 .review-date{display:block;color:var(--muted);font-size:10px;margin-top:5px}
 
-</style>
+.customer-history{margin:0 auto 32px;max-width:900px;padding:24px;border:1px solid var(--line);border-radius:13px;background:var(--bg)}.history-list{display:grid;gap:12px}.history-item{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:15px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}.history-item p{font-size:12px;color:var(--muted)}.history-status{font-size:10px;color:var(--gold);font-weight:800;text-transform:uppercase}@media(max-width:580px){.history-item{align-items:flex-start;flex-direction:column}}</style>
 </head>
 <body>
 <div class="topbar">LOOK GOOD. FEEL GOOD. WALK OUT CONFIDENT. &nbsp; · &nbsp; THARAKA</div>
@@ -252,10 +252,11 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
 
 <section class="section alt" id="reviews"><div class="container">
   <div class="section-head"><div><div class="kicker">KIND WORDS</div><h2>Customer reviews</h2></div><p>Have you visited Clean Fix Joint? Sign in to rate a service and share your experience. Reviews are visible to everyone.</p></div>
+  <div class="customer-history" id="customerHistory" hidden><h3 style="font:500 23px Oswald;margin-bottom:14px">MY SERVICE HISTORY</h3><div id="historyList" class="history-list"><div class="empty">Log in to view your completed services.</div></div></div>
   <div class="review-composer">
-    <h3>Share your experience</h3>
+    <h3>Review a completed service</h3>
     <form id="reviewForm" class="form-grid">
-      <div class="field"><label for="reviewService">Service received *</label><select id="reviewService" required></select></div>
+      <div class="field"><label for="reviewService">Completed service *</label><select id="reviewService" required><option value="">Log in to see eligible services</option></select></div>
       <div class="field"><label for="reviewRating">Your rating *</label><select id="reviewRating" required><option value="">Choose a rating</option><option value="5">★★★★★ — Excellent</option><option value="4">★★★★☆ — Very good</option><option value="3">★★★☆☆ — Good</option><option value="2">★★☆☆☆ — Fair</option><option value="1">★☆☆☆☆ — Poor</option></select></div>
       <div class="field full"><label for="reviewComment">Your review *</label><textarea id="reviewComment" rows="4" minlength="5" maxlength="1000" required placeholder="Tell others about the service you received..."></textarea><small>5–1,000 characters. Please keep your feedback respectful and honest.</small></div>
       <div class="field full"><button class="btn" type="submit">SUBMIT REVIEW</button></div>
@@ -443,7 +444,7 @@ $("accountRegisterForm").addEventListener("submit",async e=>{
 $("accountSignOut").addEventListener("click",async()=>{
  await supabaseClient.auth.signOut();await refreshAccount();$("loginMessage").textContent="You have signed out.";
 });
-supabaseClient.auth.onAuthStateChange(()=>{refreshAccount();updateReviewAccess()});
+supabaseClient.auth.onAuthStateChange(()=>{refreshAccount();updateReviewAccess();populateReviewServices();loadCustomerHistory()});
 let activeCategory="Barbering";
 function renderServices(){
  const shown=activeCategory==="All"?services:services.filter(s=>s.cat===activeCategory);
@@ -470,7 +471,7 @@ function saveBookings(data){localStorage.setItem("cfj_bookings",JSON.stringify(d
 function toast(message){$("toast").textContent=message;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2600)}
 function validBusinessNumber(){return /^254\d{9}$/.test(BUSINESS_WHATSAPP)&&BUSINESS_WHATSAPP!=="254791179250"}
 function whatsappUrl(message){return `https://wa.me/${BUSINESS_WHATSAPP}?text=${encodeURIComponent(message)}`}
-$("bookingForm").addEventListener("submit",e=>{
+$("bookingForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const name=$("customerName").value.trim(),phone=$("customerPhone").value.trim(),date=$("date").value,time=$("time").value,service=$("service").value;
  if(!name||!phone||!date||!time||!service){$("formMessage").textContent="Please complete all required fields.";return}
@@ -478,8 +479,12 @@ $("bookingForm").addEventListener("submit",e=>{
  const chosen=services.find(s=>s.name===service);
  const booking={id:Date.now(),name,phone,category:$("category").value,service,price:chosen.price,staff:$("staff").value,date,time,payment:$("payment").value,notes:$("notes").value.trim(),status:"Pending"};
  const all=getBookings();all.push(booking);saveBookings(all);
+ const {data:{session}}=await supabaseClient.auth.getSession();
+ if(!session){$("formMessage").textContent="Please log in before booking so this service can be saved in your account history.";openLogin();return}
+ const {error:storeError}=await supabaseClient.from("customer_services").insert({user_id:session.user.id,customer_name:name,phone,service,category:booking.category,price:chosen.price,staff:booking.staff,appointment_date:date,appointment_time:time,notes:booking.notes,status:"pending"});
+ if(storeError){$("formMessage").textContent="Could not save your service request: "+storeError.message;return}
  const msg=`Hello Clean Fix Joint! I'd like to request an appointment:\nName: ${name}\nPhone: ${phone}\nService: ${service} (${booking.category})\nPrice estimate: KES ${chosen.price}\nPreferred staff: ${booking.staff}\nDate: ${date}\nTime: ${time}\nPayment preference: ${booking.payment}\nNotes: ${booking.notes||"None"}\nPlease confirm availability.`;
- $("formMessage").textContent="Request saved in this browser. Opening WhatsApp…";
+ $("formMessage").textContent="Request saved to your account. Opening WhatsApp…";
  if(validBusinessNumber())window.open(whatsappUrl(msg),"_blank","noopener");
  else {$("formMessage").textContent="Demo request saved locally. Set the real WhatsApp number in the website code to enable sending.";toast("Demo booking saved on this device");}
 });
@@ -518,8 +523,27 @@ function renderAdmin(){
 }
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
-function populateReviewServices(){
- $("reviewService").innerHTML='<option value="">Choose a service</option>'+services.map(s=>'<option value="'+escapeHtml(s.name)+'">'+escapeHtml(s.name)+'</option>').join("");
+async function populateReviewServices(){
+ const select=$("reviewService");
+ const {data:{session}}=await supabaseClient.auth.getSession();
+ if(!session){select.innerHTML='<option value="">Log in to see eligible services</option>';return}
+ const {data,error}=await supabaseClient.from("customer_services").select("id,service,appointment_date").eq("user_id",session.user.id).eq("status","completed").order("appointment_date",{ascending:false});
+ if(error){select.innerHTML='<option value="">Could not load completed services</option>';return}
+ const {data:reviews}=await supabaseClient.from("service_reviews").select("booking_id").eq("user_id",session.user.id);
+ const reviewed=new Set((reviews||[]).map(x=>x.booking_id));
+ const eligible=(data||[]).filter(x=>!reviewed.has(x.id));
+ select.innerHTML='<option value="">Choose a completed service</option>'+eligible.map(x=>'<option value="'+x.id+'">'+escapeHtml(x.service)+' — '+escapeHtml(x.appointment_date)+'</option>').join("");
+ if(!eligible.length)select.innerHTML='<option value="">No unreviewed completed services yet</option>';
+}
+async function loadCustomerHistory(){
+ const panel=$("customerHistory"),list=$("historyList");
+ const {data:{session}}=await supabaseClient.auth.getSession();
+ panel.hidden=!session;
+ if(!session){list.innerHTML='<div class="empty">Log in to view your service history.</div>';return}
+ const {data,error}=await supabaseClient.from("customer_services").select("id,service,category,price,appointment_date,appointment_time,status").eq("user_id",session.user.id).order("appointment_date",{ascending:false});
+ if(error){list.innerHTML='<div class="empty">Your service history is unavailable. Please try again.</div>';return}
+ if(!data||!data.length){list.innerHTML='<div class="empty">No service records yet. Book while logged in to start your history.</div>';return}
+ list.innerHTML=data.map(x=>'<article class="history-item"><div><strong>'+escapeHtml(x.service)+'</strong><p>'+escapeHtml(x.appointment_date)+' · '+escapeHtml(x.appointment_time||"Time pending")+' · KES '+Number(x.price).toLocaleString("en-KE")+'</p></div><span class="history-status">'+escapeHtml(x.status)+'</span></article>').join("");
 }
 async function loadReviews(){
  const list=$("reviewsList");
@@ -551,14 +575,15 @@ $("reviewForm").addEventListener("submit",async e=>{
   if(profileError||!profile){$("reviewMessage").textContent="Your account profile is not ready. Please contact the administrator.";button.disabled=false;return}
   if(profile.role!=="customer"){$("reviewMessage").textContent="Only Customer accounts can submit service reviews.";button.disabled=false;return}
   const {error}=await supabaseClient.from("service_reviews").insert({
-   service:$("reviewService").value,
+   service:$("reviewService").selectedOptions[0]?.textContent.split(" — ")[0]||"",
+   booking_id:$("reviewService").value,
    rating:Number($("reviewRating").value),
    comment:$("reviewComment").value.trim()
   });
   if(error)throw error;
   $("reviewForm").reset();
   $("reviewMessage").textContent="Thank you! Your review has been published.";
-  await loadReviews();
+  await loadReviews();await populateReviewServices();
  }catch(error){
   $("reviewMessage").textContent=error.message==="Failed to fetch"?"Connection problem. Please check your internet and try again.":"Could not submit your review. Please try again.";
  }
@@ -575,7 +600,7 @@ $("exportBookings").addEventListener("click",()=>{
  const csv=[cols.join(","),...data.map(b=>cols.map(k=>`"${String(b[k]??"").replace(/"/g,'""')}"`).join(","))].join("\n");
  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));const a=document.createElement("a");a.href=url;a.download="clean-fix-joint-bookings.csv";a.click();URL.revokeObjectURL(url);
 });
-renderServices();populateBookingServices();setupWhatsApp();populateReviewServices();loadReviews();updateReviewAccess();
+renderServices();populateBookingServices();setupWhatsApp();populateReviewServices();loadCustomerHistory();loadReviews();updateReviewAccess();
 </script>
 </body>
 </html>
