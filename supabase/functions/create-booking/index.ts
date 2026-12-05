@@ -55,7 +55,8 @@ Deno.serve(async (req) => {
     if (notes.length > 300) return respond({ error: "Notes are too long." }, 400);
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const secretKeys = Deno.env.get("SUPABASE_SECRET_KEYS");
+    const serviceKey = secretKeys ? JSON.parse(secretKeys).default : Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
     const { data, error } = await admin.from("bookings").insert({
       customer_name: name,
