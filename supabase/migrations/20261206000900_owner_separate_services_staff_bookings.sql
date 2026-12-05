@@ -79,7 +79,7 @@ for insert to authenticated with check (
  auth.uid()=user_id and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='customer')
  and (
   (shop_service_id is null and owner_id is null)
-  or exists(select 1 from public.shop_services s where s.id=shop_service_id and s.owner_id=owner_id and s.active=true)
+  or exists(select 1 from public.shop_services s where s.id=shop_service_id and s.owner_id=customer_services.owner_id and s.active=true)
  )
 );
 drop policy if exists "Shop staff can manage customer services" on public.customer_services;
