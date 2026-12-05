@@ -42,6 +42,5 @@ $$;
 -- Also activate owner accounts that were waiting for approval before this change.
 update public.profiles
 set role = 'owner',
-    approval_status = 'approved',
-    updated_at = now()
+    approval_status = 'approved'
 where role = 'owner_pending';
