@@ -234,7 +234,7 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
   <div class="container nav">
     <a class="brand-wrap" href="#home" aria-label="Clean Fix Joint home"><span class="brand-mark">CF</span><span class="brand">Clean Fix Joint<small>BARBERSHOP & BEAUTY SALON</small></span></a>
     <nav class="navlinks" id="navlinks" aria-label="Main navigation">
-      <button class="admin-link admin-nav-link" id="adminOpen" type="button">ADMIN DASHBOARD</button><a href="#services">Services</a><a href="#gallery">Our work</a><a href="#offers">Offers</a><a href="#team">Our team</a><a href="#reviews" id="reviewsNavLink" hidden>Reviews</a><a href="#myBookings" id="myBookingsNavLink" hidden>My Bookings</a><a href="#contact">Find us</a>
+      <button class="admin-link admin-nav-link" id="adminOpen" type="button" hidden>ADMIN DASHBOARD</button><a href="#services">Services</a><a href="#gallery">Our work</a><a href="#offers">Offers</a><a href="#team">Our team</a><a href="#reviews" id="reviewsNavLink" hidden>Reviews</a><a href="#myBookings" id="myBookingsNavLink" hidden>My Bookings</a><a href="#contact">Find us</a>
     </nav>
     <div class="nav-actions"><button class="btn outline" id="loginOpen" type="button">LOG IN</button><button class="btn" id="registerOpen" type="button">REGISTER</button><button class="btn outline" id="profileOpen" type="button" hidden>PROFILE</button><button class="icon-btn" id="themeToggle" aria-label="Toggle light and dark theme">☼</button><button class="icon-btn menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button></div>
   </div>
@@ -445,7 +445,7 @@ function setOwnerPageView(isOwner){
   document.querySelectorAll('a[href="#booking"]:not(#heroPrimaryAction)').forEach(link=>{link.hidden=isOwner;});
   const heroAction=$("heroPrimaryAction");
   heroAction.hidden=false;
-  heroAction.textContent=isOwner?"ADMIN DASHBOARD":"BOOK YOUR APPOINTMENT ↗";
+  heroAction.textContent=isOwner?"OWNER DASHBOARD":"BOOK YOUR APPOINTMENT ↗";
   heroAction.href=isOwner?"#adminModal":"#booking";
   heroAction.onclick=isOwner?(event)=>{event.preventDefault();$("adminOpen").click();}:null;
 }
@@ -458,10 +458,11 @@ async function refreshAccount(){
  $("registerOpen").hidden=!!session;
  $("profileOpen").hidden=!session;
  $("myBookingsNavLink").hidden=true;$("myBookings").hidden=true;
+ $("adminOpen").hidden=true;
  if(!session)return;
  $("accountWelcome").textContent="Signed in as "+(session.user.user_metadata?.full_name||session.user.email);
  const {data:profile,error}=await supabaseClient.from("profiles").select("role,approval_status").eq("id",session.user.id).maybeSingle();
- $("adminOpen").hidden=!!(error||!profile||!["admin","owner"].includes(profile.role));
+ $("adminOpen").hidden=!!(error||!profile||profile.role!=="admin");
  setOwnerPageView(!error&&profile?.role==="owner");
  if(error||!profile){
   $("accountRoleDescription").textContent="Your account is signed in, but its profile is not ready. Please contact the administrator.";
