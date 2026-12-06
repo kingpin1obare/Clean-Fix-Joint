@@ -402,6 +402,7 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
    <div class="field full"><label for="accountRegisterEmail">Email address</label><input id="accountRegisterEmail" type="email" required autocomplete="email"></div>
    <div class="field full"><label for="accountRegisterPassword">Create password</label><input id="accountRegisterPassword" type="password" minlength="8" required autocomplete="new-password"><small>Use at least 8 characters.</small></div>
    <div class="field full"><label for="accountRequestedRole">Account type</label><select id="accountRequestedRole"><option value="customer">Customer</option><option value="owner">Barbershop owner</option></select></div>
+   <div id="ownerShopFields" class="field full" hidden><div class="form-grid"><div class="field full"><label for="registerShopName">Shop / salon name *</label><input id="registerShopName" maxlength="120" autocomplete="organization"></div><div class="field full"><label for="registerShopLocation">Shop location / town *</label><input id="registerShopLocation" maxlength="180" placeholder="e.g. Chuka, Tharaka-Nithi"></div><div class="field full"><label for="registerShopPhone">Shop WhatsApp number *</label><input id="registerShopPhone" type="tel" maxlength="25" placeholder="e.g. 07XXXXXXXX"></div></div></div>
    <div class="field full"><button class="btn" type="submit">CREATE ACCOUNT</button></div>
   </form>
   <p class="form-message" id="registerMessage" aria-live="polite"></p>
@@ -449,6 +450,12 @@ function setOwnerPageView(isOwner){
   heroAction.href=isOwner?"#adminModal":"#booking";
   heroAction.onclick=isOwner?(event)=>{event.preventDefault();$("adminOpen").click();}:null;
 }
+async function ensureOwnerShopProfile(session){
+ const meta=session.user.user_metadata||{},shopName=String(meta.shop_name||"").trim(),location=String(meta.shop_location||"").trim(),phone=String(meta.shop_whatsapp||"").trim();
+ if(!shopName||!location||!phone)return;
+ const {error}=await supabaseClient.from("shop_profiles").upsert({owner_id:session.user.id,shop_name:shopName,location,whatsapp_phone:phone},{onConflict:"owner_id",ignoreDuplicates:true});
+ if(error)console.warn("Shop profile setup:",error.message);
+}
 async function refreshAccount(){
  const {data:{session}}=await supabaseClient.auth.getSession();
  setOwnerPageView(false);
@@ -463,6 +470,7 @@ async function refreshAccount(){
  $("accountWelcome").textContent="Signed in as "+(session.user.user_metadata?.full_name||session.user.email);
  const {data:profile,error}=await supabaseClient.from("profiles").select("role,approval_status").eq("id",session.user.id).maybeSingle();
  $("adminOpen").hidden=!!(error||!profile||profile.role!=="admin");
+ if(!error&&profile?.role==="owner")await ensureOwnerShopProfile(session);
  setOwnerPageView(!error&&profile?.role==="owner");
  if(error||!profile){
   $("accountRoleDescription").textContent="Your account is signed in, but its profile is not ready. Please contact the administrator.";
@@ -477,7 +485,7 @@ async function refreshAccount(){
  }
 }
 function openLogin(){ $("registerModal").classList.remove("open"); $("loginModal").classList.add("open"); refreshAccount(); }
-function openRegister(){ $("loginModal").classList.remove("open"); $("registerModal").classList.add("open"); $("registerMessage").textContent=""; }
+function openRegister(){ $("loginModal").classList.remove("open"); $("registerModal").classList.add("open"); $("registerMessage").textContent=""; }\nfunction updateOwnerRegistrationFields(){const owner=$("accountRequestedRole").value==="owner";$("ownerShopFields").hidden=!owner;["registerShopName","registerShopLocation","registerShopPhone"].forEach(id=>$(id).required=owner);}\n$("accountRequestedRole").addEventListener("change",updateOwnerRegistrationFields);updateOwnerRegistrationFields();
 $("loginOpen").addEventListener("click",openLogin);
 $("profileOpen").addEventListener("click",openLogin);
 $("registerOpen").addEventListener("click",openRegister);
@@ -503,7 +511,7 @@ $("accountRegisterForm").addEventListener("submit",async e=>{
  const {data,error}=await supabaseClient.auth.signUp({
   email:$("accountRegisterEmail").value.trim(),
   password:$("accountRegisterPassword").value,
-  options:{data:{full_name:$("accountName").value.trim(),requested_role:requestedRole}}
+  options:{data:{full_name:$("accountName").value.trim(),requested_role:requestedRole,shop_name:requestedRole==="owner"?$("registerShopName").value.trim():null,shop_location:requestedRole==="owner"?$("registerShopLocation").value.trim():null,shop_whatsapp:requestedRole==="owner"?$("registerShopPhone").value.trim():null}}
  });
  button.disabled=false;
  if(error){$("registerMessage").textContent=error.message;return}
