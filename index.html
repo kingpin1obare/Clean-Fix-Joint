@@ -229,6 +229,80 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
 </style>
 </head>
 <body>
+  
+<style>
+#welcomeScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #080808;
+  color: #d4af37;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 25px;
+  transition: opacity .7s ease, visibility .7s ease;
+}
+#welcomeScreen.welcome-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.welcome-content {
+  max-width: 550px;
+}
+.welcome-logo {
+  width: 115px;
+  height: 115px;
+  border: 3px solid #d4af37;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 25px;
+  font-size: 43px;
+  font-weight: 900;
+  box-shadow: 0 0 30px #d4af3750;
+  text-shadow: 0 0 15px #d4af37;
+}
+.welcome-content h1 {
+  font-size: clamp(35px, 7vw, 58px);
+  letter-spacing: 4px;
+  margin: 10px 0;
+}
+.welcome-content p {
+  color: #eee;
+  letter-spacing: 3px;
+  font-size: 13px;
+  margin: 15px 0 35px;
+}
+.welcome-content button {
+  background: linear-gradient(135deg,#f5d77b,#b8860b);
+  color: #080808;
+  border: none;
+  padding: 16px 35px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  cursor: pointer;
+  border-radius: 5px;
+}
+.welcome-content button:hover {
+  transform: scale(1.05);
+}
+</style>
+
+<div id="welcomeScreen">
+  <div class="welcome-content">
+    <div class="welcome-logo">CF</div>
+    <h1>CLEAN FIX JOINT</h1>
+    <p>SHARP CUTS · SOFT GLAMS</p>
+    <button onclick="document.getElementById('welcomeScreen').classList.add('welcome-hidden')">
+      ENTER WEBSITE →
+    </button>
+  </div>
+</div>
+
 <div class="topbar">LOOK GOOD. FEEL GOOD. WALK OUT CONFIDENT. &nbsp; · &nbsp; THARAKA</div>
 <header>
   <div class="container nav">
