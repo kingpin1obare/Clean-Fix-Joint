@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Visit Clean Fix Joint in Tharaka, Kenya for professional haircuts, fades, beard grooming, braiding, twists, nails and beauty services. Explore our services and book an appointment online.">
+<meta name="description" content="Visit Clean Fix Joint in Tharaka, Kenya for men’s grooming, haircuts, fades, beard care, women’s braids, hairstyling, nails and beauty services. Explore shops and request an appointment online.">
 <meta name="keywords" content="Clean Fix Joint, barber shop Tharaka, barber in Tharaka, beauty salon Tharaka, haircuts Kenya, fades, beard grooming, braiding, twists, nails, beauty services, book barber appointment">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://kingpin1obare.github.io/Clean-Fix-Joint/">
@@ -221,6 +221,11 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
 .team-avatar{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#171713;font:600 17px Oswald;margin-bottom:14px}
 @media(max-width:850px){.trust-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:580px){.trust-grid{grid-template-columns:1fr 1fr}}
+.booking-guide{padding:18px 20px;margin-bottom:20px;border:1px solid var(--line);background:var(--bg)}
+.booking-guide>strong{font:600 13px Oswald;letter-spacing:.1em;color:var(--gold)}
+.booking-guide ol{padding-left:20px;margin:10px 0;color:var(--text);font-size:12px}
+.booking-guide li{padding:3px 0}
+.booking-guide p{font-size:11px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -321,14 +326,16 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
   <aside class="booking-aside"><div class="kicker">RESERVE YOUR TIME</div><h2>Book your chair.</h2><p>Tell us what you need and when you would like to visit. Your request will be prepared for WhatsApp confirmation with our team.</p>
     <div class="info-line"><strong>Opening hours</strong><span>Monday – Saturday · 9:00 AM – 7:00 PM</span></div>
     <div class="info-line"><strong>Booking note</strong><span>Your appointment is not confirmed until the shop replies.</span></div>
-    <div class="info-line"><strong>Payment</strong><span>Confirm accepted payment methods with the shop.</span></div>
+    <div class="info-line"><strong>Payment</strong><span>Choose your preference. Confirm accepted payment methods directly with the shop.</span></div>
+    <div class="info-line"><strong>Before you submit</strong><span>Sign in with a Customer account. The shop will confirm your requested date and time.</span></div>
   </aside>
   <form class="booking-form" id="bookingForm">
+    <div class="booking-guide"><strong>YOUR BOOKING IN 3 STEPS</strong><ol><li>Choose a shop owner.</li><li>Select a service and preferred team member.</li><li>Choose a date and time, then send your request.</li></ol><p>The shop must confirm availability before your appointment is final.</p></div>
     <div class="form-grid">
       <div class="field"><label for="customerName">Your full name *</label><input id="customerName" required maxlength="70" placeholder="e.g. Brian Mwangi"></div>
       <div class="field"><label for="customerPhone">Phone number *</label><input id="customerPhone" required type="tel" maxlength="20" placeholder="e.g. 07XX XXX XXX"></div>
       <div class="field full"><label for="shopOwner">Choose a shop owner *</label><select id="shopOwner" required><option value="">Loading available shops…</option></select><small>Choose the barbershop or salon you want to visit. Only that shop’s services and team will be shown.</small></div>
-      <div class="field"><label for="category">Choose a department *</label><select id="category"><option>Barbering</option><option>Beauty</option></select></div>
+      <div class="field"><label for="category">Choose a department *</label><select id="category"><option value="Barbering">Men’s grooming</option><option value="Beauty">Hair, nails & beauty</option></select></div>
       <div class="field"><label for="service">Choose a service *</label><select id="service" required></select></div>
       <div class="field"><label for="staff">Preferred team member</label><select id="staff"><option>First available</option><option>Lead Barber</option><option>Hair Stylist</option><option>Beauty Specialist</option></select></div>
       <div class="field"><label for="date">Appointment date *</label><input id="date" type="date" required></div>
@@ -336,8 +343,8 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
       <div class="field"><label for="payment">Payment preference</label><select id="payment"><option>Pay at the shop</option><option>M-Pesa (confirm with shop)</option></select></div>
       <div class="field full"><label for="notes">Anything we should know? (optional)</label><textarea id="notes" rows="3" maxlength="300" placeholder="Style preference, inspiration or other details..."></textarea></div>
     </div>
-    <div class="booking-summary" id="bookingSummary">Choose a service to see your estimated price.</div>
-    <button class="btn" type="submit" style="width:100%">SEND BOOKING REQUEST ON WHATSAPP ↗</button>
+    <div class="booking-summary" id="bookingSummary">Choose a shop owner and service to see your estimated price.</div>
+    <button class="btn" type="submit" style="width:100%">SEND APPOINTMENT REQUEST ↗</button>
     <p class="form-message" id="formMessage" aria-live="polite"></p>
     <p style="color:var(--muted);font-size:10px;margin-top:8px">Submitting saves a request in this browser and opens WhatsApp. It does not guarantee an appointment until the shop confirms.</p>
   </form>
