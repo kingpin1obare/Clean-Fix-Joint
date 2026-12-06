@@ -64,7 +64,7 @@ h1 span{color:var(--gold)}
 .hero-note{display:flex;gap:22px;margin-top:40px;color:var(--muted);font-size:12px}
 .hero-note strong{display:block;color:var(--text);font-size:16px}
 .hero-visual{position:relative;min-height:490px}
-.hero-photo{position:absolute;inset:0 28px 28px 0;background:linear-gradient(180deg,#17171300,#17171355),url("https://images.unsplash.com/photo-1509733050456-4e5f4f6e8f89?auto=format&fit=crop&w=1100&q=85") center/cover;border:1px solid var(--line)}
+.hero-photo{position:absolute;inset:0 28px 28px 0;background:linear-gradient(180deg,#17171300,#17171355),url("https://images.unsplash.com/photo-1675034743339-0b0747047727?auto=format&fit=crop&w=1100&q=85") center/cover;border:1px solid var(--line)}
 .hero-stamp{position:absolute;right:0;bottom:0;background:var(--gold);color:#171713;padding:22px 25px;max-width:205px;box-shadow:var(--shadow)}
 .hero-stamp strong{font:600 28px Oswald;display:block}.hero-stamp span{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
 .section{padding:90px 0}
@@ -212,7 +212,16 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
 .review cite strong{color:var(--text);font-weight:700}
 .review-date{display:block;color:var(--muted);font-size:10px;margin-top:5px}
 
-.my-bookings-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.my-booking-card{padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--surface);display:grid;gap:10px}.my-booking-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.my-booking-card h3{font-size:20px}.my-booking-meta{color:var(--muted);font-size:12px}.booking-status{display:inline-block;padding:5px 10px;border-radius:20px;background:var(--surface2);color:var(--gold);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}.booking-status.confirmed,.booking-status.completed{color:var(--green)}.booking-status.cancelled{color:var(--rust)}.booking-request{justify-self:start;margin-top:3px;font-size:11px}@media(max-width:650px){.my-bookings-list{grid-template-columns:1fr}}.customer-history{margin:0 auto 32px;max-width:900px;padding:24px;border:1px solid var(--line);border-radius:13px;background:var(--bg)}.history-list{display:grid;gap:12px}.history-item{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:15px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}.history-item p{font-size:12px;color:var(--muted)}.history-status{font-size:10px;color:var(--gold);font-weight:800;text-transform:uppercase}@media(max-width:580px){.history-item{align-items:flex-start;flex-direction:column}}</style>
+.my-bookings-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.my-booking-card{padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--surface);display:grid;gap:10px}.my-booking-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.my-booking-card h3{font-size:20px}.my-booking-meta{color:var(--muted);font-size:12px}.booking-status{display:inline-block;padding:5px 10px;border-radius:20px;background:var(--surface2);color:var(--gold);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}.booking-status.confirmed,.booking-status.completed{color:var(--green)}.booking-status.cancelled{color:var(--rust)}.booking-request{justify-self:start;margin-top:3px;font-size:11px}@media(max-width:650px){.my-bookings-list{grid-template-columns:1fr}}.customer-history{margin:0 auto 32px;max-width:900px;padding:24px;border:1px solid var(--line);border-radius:13px;background:var(--bg)}.history-list{display:grid;gap:12px}.history-item{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:15px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}.history-item p{font-size:12px;color:var(--muted)}.history-status{font-size:10px;color:var(--gold);font-weight:800;text-transform:uppercase}@media(max-width:580px){.history-item{align-items:flex-start;flex-direction:column}}.category-help{font-size:12px;color:var(--muted);margin-bottom:20px}
+.trust-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.trust-card{border:1px solid var(--line);background:var(--bg);padding:22px;min-height:190px}
+.trust-number{font:500 26px Oswald;color:var(--gold)}
+.trust-card h3{font-size:19px;margin:14px 0 8px}
+.trust-card p{font-size:12px;color:var(--muted)}
+.team-avatar{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#171713;font:600 17px Oswald;margin-bottom:14px}
+@media(max-width:850px){.trust-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:580px){.trust-grid{grid-template-columns:1fr 1fr}}
+</style>
 </head>
 <body>
 <div class="topbar">LOOK GOOD. FEEL GOOD. WALK OUT CONFIDENT. &nbsp; · &nbsp; THARAKA</div>
@@ -229,28 +238,29 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
 <section class="container hero" id="home">
   <div class="hero-copy">
     <div class="kicker">EST. 2026 · THARAKA</div>
-    <h1>Sharp cuts.<br><span>Soft glam.</span></h1>
-    <p>Fresh fades, beautiful hair and confidence-boosting beauty services — all under one roof. Choose your service and book your moment with Clean Fix Joint.</p>
+    <h1>Good looks.<br><span>For everyone.</span></h1>
+    <p>Fresh fades, beard grooming, braids, beautiful hair, nails and beauty services. Find a shop that fits your style and request your appointment with Clean Fix Joint.</p>
     <div class="hero-actions"><a class="btn" id="heroPrimaryAction" href="#booking">BOOK YOUR APPOINTMENT ↗</a><a class="btn outline" href="#services">EXPLORE SERVICES</a></div>
-    <div class="hero-note"><div><strong>BARBERING</strong>Clean cuts & fades</div><div><strong>BEAUTY</strong>Hair, nails & glam</div><div><strong>MON–SAT</strong>9 AM – 7 PM</div></div>
+    <div class="hero-note"><div><strong>MEN</strong>Grooming & fades</div><div><strong>WOMEN</strong>Hair, nails & glam</div><div><strong>ALL</strong>Welcome here</div></div>
   </div>
-  <div class="hero-visual"><div class="hero-photo style-showcase"><img src="https://bennystyle.com/haircut-styles.jpg" alt="Different men’s haircut styles including curly fade, mid fade, high fade, afro taper, buzz cut and mullet" loading="eager"></div><div class="hero-stamp"><strong>YOUR STYLE.</strong><span>Your rules. Our craft.</span></div></div>
+  <div class="hero-visual"><div class="hero-photo style-showcase"><img src="https://images.unsplash.com/photo-1675034743339-0b0747047727?auto=format&fit=crop&w=1100&q=85" alt="African woman receiving a professional salon hair styling service" loading="eager"></div><div class="hero-stamp"><strong>YOUR STYLE.</strong><span>Your rules. Our craft.</span></div></div>
 </section>
 
 <section class="section alt" id="services"><div class="container">
   <div class="section-head"><div><div class="kicker">THE MENU</div><h2>Services & pricing</h2></div><p>From a clean everyday cut to a full beauty refresh, find the service that fits your style. Prices are shown in Kenyan shillings.</p></div>
-  <div class="services-tabs" id="serviceTabs"><button class="tab active" data-cat="Barbering">BARBERING</button><button class="tab" data-cat="Beauty">BEAUTY</button><button class="tab" data-cat="All">VIEW ALL</button></div>
+  <div class="services-tabs" id="serviceTabs" aria-label="Filter services by department"><button class="tab active" data-cat="Barbering">MEN’S GROOMING</button><button class="tab" data-cat="Hair">HAIR & BRAIDS</button><button class="tab" data-cat="Nails">NAILS & BEAUTY</button><button class="tab" data-cat="All">VIEW ALL</button></div>
+  <p class="category-help">Explore the service types below. Choose a shop owner to see their actual services and prices.</p>
   <div class="service-grid" id="serviceGrid"></div>
 </div></section>
 
 <section class="section" id="gallery"><div class="container">
   <div class="section-head"><div><div class="kicker">THE CRAFT</div><h2>Fresh from the chair</h2></div><p>A little inspiration for your next visit. Replace these sample photographs with real Clean Fix Joint client work, shared with permission.</p></div>
   <div class="gallery-grid">
-    <div class="gallery-item"><img loading="lazy" src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=900&q=80" onerror="this.src='https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=900&q=80'" alt="Barber giving a haircut"><span class="gallery-label">The perfect fade</span></div>
-    <div class="gallery-item"><img loading="lazy" src="https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?auto=format&fit=crop&w=700&q=80" alt="Hair styling"><span class="gallery-label">Hair artistry</span></div>
+    <div class="gallery-item"><img loading="lazy" src="https://images.unsplash.com/photo-1567894340315-735d7c361db0?auto=format&fit=crop&w=900&q=80" alt="Barber giving a client a fresh haircut"><span class="gallery-label">The perfect fade</span></div>
+    <div class="gallery-item"><img loading="lazy" src="https://images.unsplash.com/photo-1702236240794-58dc4c6895e5?auto=format&fit=crop&w=700&q=80" alt="African woman smiling during a hair braiding appointment"><span class="gallery-label">Hair artistry</span></div>
     <div class="gallery-item"><img loading="lazy" src="https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=700&q=80" alt="Nail art"><span class="gallery-label">Nail details</span></div>
-    <div class="gallery-item"><img loading="lazy" src="https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?auto=format&fit=crop&w=700&q=80" alt="Beauty makeup look"><span class="gallery-label">Soft glam</span></div>
-    <div class="gallery-item"><img loading="lazy" src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=700&q=80" alt="Beauty products and styling"><span class="gallery-label">Beauty moments</span></div>
+    <div class="gallery-item"><img loading="lazy" src="https://images.unsplash.com/photo-1657563920440-0ac6d8932f20?auto=format&fit=crop&w=700&q=80" alt="Woman receiving a professional makeup service"><span class="gallery-label">Soft glam</span></div>
+    <div class="gallery-item"><img loading="lazy" src="https://images.unsplash.com/photo-1675034743339-0b0747047727?auto=format&fit=crop&w=700&q=80" alt="Woman receiving salon hair styling"><span class="gallery-label">Beauty moments</span></div>
   </div>
 </div></section>
 
@@ -265,13 +275,23 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
 </div></section>
 
 <section class="section" id="team"><div class="container">
-  <div class="section-head"><div><div class="kicker">THE PEOPLE BEHIND THE LOOK</div><h2>Meet the team</h2></div><p>Skilled hands, good energy and attention to detail. Add your real team members and their photos here.</p></div>
+  <div class="section-head"><div><div class="kicker">THE PEOPLE BEHIND THE LOOK</div><h2>Meet the team</h2></div><p>Meet the barbers, hairstylists and beauty specialists at each participating shop. Select a shop to view its team.</p></div>
   <div class="team-category-tabs" id="teamCategories" role="tablist" aria-label="Team categories">
     <button type="button" class="team-category-tab active" data-team-category="barber" role="tab" aria-selected="true">LEAD BARBER</button>
     <button type="button" class="team-category-tab" data-team-category="hair" role="tab" aria-selected="false">HAIR STYLIST</button>
     <button type="button" class="team-category-tab" data-team-category="beauty" role="tab" aria-selected="false">BEAUTY SPECIALIST</button>
   </div>
-  <div id="teamMembersList" class="team-grid" role="tabpanel" style="margin-top:18px"></div>
+  <div id="teamMembersList" class="team-grid" role="tabpanel" style="margin-top:18px"><div class="empty">Choose a shop owner in the booking section to view their team.</div></div>
+</div></section>
+
+<section class="section alt" id="trust"><div class="container">
+  <div class="section-head"><div><div class="kicker">A CLEAR, SIMPLE BOOKING EXPERIENCE</div><h2>Book with confidence</h2></div><p>Know what to expect before you request an appointment. Each shop manages its own services and confirms its own bookings.</p></div>
+  <div class="trust-grid">
+    <article class="trust-card"><span class="trust-number">01</span><h3>Choose your shop</h3><p>Browse participating shop owners and select the one you want to visit.</p></article>
+    <article class="trust-card"><span class="trust-number">02</span><h3>See real services</h3><p>View the services and prices added by your selected shop.</p></article>
+    <article class="trust-card"><span class="trust-number">03</span><h3>Request a time</h3><p>Send your preferred service, staff member, date and time.</p></article>
+    <article class="trust-card"><span class="trust-number">04</span><h3>Wait for confirmation</h3><p>Your appointment is only confirmed after the shop responds.</p></article>
+  </div>
 </div></section>
 
 <section class="section alt" id="reviews" hidden><div class="container">
@@ -336,7 +356,7 @@ footer{background:color-mix(in srgb,var(--surface) 45%,transparent)}
   </div>
 </div></section>
 </main>
-<footer><div class="container footer-inner"><div>© <span id="year"></span> Clean Fix Joint · Barbering & Beauty</div><div class="footer-links"><a href="#services">Services</a><a href="#booking">Book</a><a href="#contact">Contact</a></div></div></footer>
+<footer><div class="container footer-inner"><div>© <span id="year"></span> Clean Fix Joint · Barbering & Beauty</div><div class="footer-links"><a href="#services">Services</a><a href="#team">Our team</a><a href="#trust">How booking works</a><a href="#booking">Book</a><a href="#contact">Contact</a></div></div></footer>
 <a class="whatsapp-float" id="floatWhatsApp" href="#booking" aria-label="Contact Clean Fix Joint on WhatsApp">✆ WHATSAPP US</a>
 
 <div class="modal" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
@@ -496,9 +516,11 @@ let activeCategory="Barbering",shopServicesPublic=[],shopStaffPublic=[],shopOwne
 function renderTeamMembers(category){
  const box=$("teamMembersList");
  const keywords={barber:["barber","barbing","haircut","fade"],hair:["hair","stylist","braid","twist"],beauty:["beauty","nail","makeup","lash","facial","skin","cosmet"]};
- const ownerId=$("shopOwner").value;const matches=shopStaffPublic.filter(person=>person.owner_id===ownerId).filter(person=>{const role=String(person.role_title||"").toLowerCase();return keywords[category].some(word=>role.includes(word));});
+ const ownerId=$("shopOwner").value;
+ if(!ownerId){box.innerHTML='<div class="empty">Choose a shop owner in the booking section to view their team.</div>';return;}
+ const matches=shopStaffPublic.filter(person=>person.owner_id===ownerId).filter(person=>{const role=String(person.role_title||"").toLowerCase();return keywords[category].some(word=>role.includes(word));});
  box.hidden=false;
- box.innerHTML=matches.length?matches.map(person=>'<article class="team-member-card"><h3>'+escapeHtml(person.full_name)+'</h3><p>'+escapeHtml(person.role_title||"Team member")+'</p>'+(person.phone?'<p>WhatsApp: '+escapeHtml(person.phone)+'</p>':'')+'</article>').join(""):'<div class="team-member-card"><h3>No staff listed yet</h3><p>There are no team members in this category yet. The shop owner can add them under MANAGE YOUR TEAM in the Owner Dashboard.</p></div>';
+ box.innerHTML=matches.length?matches.map(person=>'<article class="team-member-card"><div class="team-avatar" aria-hidden="true">'+escapeHtml(String(person.full_name||"").split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase())+'</div><h3>'+escapeHtml(person.full_name)+'</h3><p>'+escapeHtml(person.role_title||"Team member")+'</p>'+(person.phone?'<p>WhatsApp: '+escapeHtml(person.phone)+'</p>':'')+'</article>').join(""):'<div class="team-member-card"><h3>No staff listed yet</h3><p>This shop has not added team members in this category yet.</p></div>';
  
 }
 document.querySelectorAll("[data-team-category]").forEach(tab=>{tab.addEventListener("click",()=>{document.querySelectorAll("[data-team-category]").forEach(x=>{x.classList.toggle("active",x===tab);x.setAttribute("aria-selected",x===tab?"true":"false")});renderTeamMembers(tab.dataset.teamCategory)})});
@@ -516,7 +538,7 @@ function updateStaffOptions(ownerId){
 function renderServices(){
  const ownerId=$("shopOwner").value;
  const list=shopServicesPublic.filter(s=>s.owner_id===ownerId).map(s=>({cat:s.category,name:s.name,price:Number(s.price),mins:s.duration_minutes,desc:s.description||"",shopId:s.id}));
- const shown=activeCategory==="All"?list:list.filter(s=>s.cat===activeCategory);
+ const shown=activeCategory==="All"?list:activeCategory==="Barbering"?list.filter(s=>s.cat==="Barbering"):activeCategory==="Hair"?list.filter(s=>s.cat==="Beauty"&&/(hair|braid|twist|wash|blow|weave|loc|dread|style)/i.test(s.name+" "+s.desc)):list.filter(s=>s.cat==="Beauty"&&/(nail|manicure|pedicure|makeup|lash|facial|beauty|wax|skin)/i.test(s.name+" "+s.desc));
  $("serviceGrid").innerHTML=!ownerId?'<div class="empty">Choose a shop owner to view that shop’s services.</div>':shown.length?shown.map(s=>'<article class="service-card"><div class="service-top"><h3>'+escapeHtml(s.name)+'</h3><span class="price">KES '+s.price.toLocaleString("en-KE")+'</span></div><p>'+escapeHtml(s.desc)+'</p><div class="service-foot"><span>'+s.mins+' MIN</span><a class="text-link choose-service" href="#booking" data-name="'+escapeHtml(s.name)+'" data-shop-id="'+s.shopId+'">BOOK SERVICE →</a></div></article>').join(""):'<div class="empty">This shop has not added services in this category yet.</div>';
  document.querySelectorAll(".choose-service").forEach(a=>a.addEventListener("click",()=>selectService(a.dataset.name,a.dataset.shopId)));
 }
