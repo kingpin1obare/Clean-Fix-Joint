@@ -485,7 +485,9 @@ async function refreshAccount(){
  }
 }
 function openLogin(){ $("registerModal").classList.remove("open"); $("loginModal").classList.add("open"); refreshAccount(); }
-function openRegister(){ $("loginModal").classList.remove("open"); $("registerModal").classList.add("open"); $("registerMessage").textContent=""; }\nfunction updateOwnerRegistrationFields(){const owner=$("accountRequestedRole").value==="owner";$("ownerShopFields").hidden=!owner;["registerShopName","registerShopLocation","registerShopPhone"].forEach(id=>$(id).required=owner);}\n$("accountRequestedRole").addEventListener("change",updateOwnerRegistrationFields);updateOwnerRegistrationFields();
+function openRegister(){ $("loginModal").classList.remove("open"); $("registerModal").classList.add("open"); $("registerMessage").textContent=""; }
+function updateOwnerRegistrationFields(){const owner=$("accountRequestedRole").value==="owner";$("ownerShopFields").hidden=!owner;["registerShopName","registerShopLocation","registerShopPhone"].forEach(id=>$(id).required=owner);}
+$("accountRequestedRole").addEventListener("change",updateOwnerRegistrationFields);updateOwnerRegistrationFields();
 $("loginOpen").addEventListener("click",openLogin);
 $("profileOpen").addEventListener("click",openLogin);
 $("registerOpen").addEventListener("click",openRegister);
